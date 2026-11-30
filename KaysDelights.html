@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kay's Delights | Jamaican Black Cake &amp; Coquito</title>
+<meta name="description" content="Kay's Delights — small-batch, handcrafted Jamaican Black Cake and Coquito, made from a family recipe. Order for the holidays, weddings, and every sweet occasion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fbf3e3;
+    --cream-2:#f3e6c8;
+    --paper:#fffaf0;
+    --cocoa:#2e1a10;
+    --cocoa-2:#5c3a24;
+    --cocoa-soft:#7a5236;
+    --gold:#c8972b;
+    --gold-light:#e3b94d;
+    --gold-dim:#d9b868;
+    --green:#0b6e4f;
+    --green-dark:#07432f;
+    --border:rgba(46,26,16,0.12);
+    --shadow:0 18px 40px -16px rgba(46,26,16,0.35);
+    --radius:18px;
+    --maxw:1120px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--cocoa);
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:"Playfair Display",Georgia,"Times New Roman",serif;
+    margin:0;
+    color:var(--cocoa);
+    line-height:1.12;
+  }
+  a{color:inherit;}
+  img,svg{display:block;max-width:100%;}
+  .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 20px;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--green-dark);font-weight:700;
+  }
+  .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:14px 26px;border-radius:999px;
+    font-weight:700;font-size:15px;text-decoration:none;
+    border:2px solid transparent;cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, background .2s ease, color .2s ease;
+    font-family:"Inter",sans-serif;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--cocoa);color:var(--cream);box-shadow:var(--shadow);}
+  .btn-primary:hover{background:var(--green-dark);}
+  .btn-outline{background:transparent;border-color:var(--cocoa);color:var(--cocoa);}
+  .btn-outline:hover{background:var(--cocoa);color:var(--cream);}
+  .btn-gold{background:var(--gold);color:var(--cocoa);}
+  .btn-gold:hover{background:var(--gold-light);}
+
+  /* ---------- header ---------- */
+  header.site-header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(251,243,227,0.88);
+    backdrop-filter:saturate(180%) blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 20px;max-width:var(--maxw);margin:0 auto;
+  }
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  .brand-mark{width:38px;height:38px;flex:none;}
+  .brand-name{font-family:"Playfair Display",serif;font-weight:800;font-size:20px;color:var(--cocoa);}
+  .brand-name small{display:block;font-family:"Inter",sans-serif;font-weight:600;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--green-dark);}
+  nav.links{display:flex;gap:28px;align-items:center;}
+  nav.links a{font-weight:600;font-size:14.5px;text-decoration:none;color:var(--cocoa-2);padding:6px 2px;border-bottom:2px solid transparent;transition:border-color .15s, color .15s;}
+  nav.links a:hover{color:var(--cocoa);border-color:var(--gold);}
+  .nav-cta{display:flex;align-items:center;gap:14px;}
+  .burger{display:none;background:none;border:none;cursor:pointer;padding:8px;color:var(--cocoa);}
+  .mobile-menu{display:none;flex-direction:column;gap:2px;padding:6px 20px 18px;border-top:1px solid var(--border);background:var(--cream);}
+  .mobile-menu a{padding:12px 4px;font-weight:600;color:var(--cocoa-2);text-decoration:none;border-bottom:1px solid var(--border);}
+  .mobile-menu.open{display:flex;}
+
+  @media (max-width:760px){
+    nav.links{display:none;}
+    .nav-cta .btn{display:none;}
+    .burger{display:inline-flex;}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    padding:72px 0 64px;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse 900px 500px at 85% -10%, rgba(200,151,43,0.25), transparent 60%),
+      radial-gradient(ellipse 700px 500px at -10% 110%, rgba(11,110,79,0.15), transparent 60%),
+      var(--cream);
+  }
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;}
+  @media (max-width:860px){ .hero-grid{grid-template-columns:1fr;gap:36px;} }
+  .hero h1{font-size:clamp(34px,5.4vw,58px);margin:14px 0 18px;}
+  .hero h1 em{font-style:normal;color:var(--green-dark);}
+  .hero p.lede{font-size:17.5px;color:var(--cocoa-soft);max-width:460px;margin:0 0 28px;}
+  .hero-ctas{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:28px;}
+  .trust-row{display:flex;flex-wrap:wrap;gap:22px;font-size:13.5px;color:var(--cocoa-soft);}
+  .trust-row span{display:flex;align-items:center;gap:7px;font-weight:600;}
+  .trust-row svg{width:16px;height:16px;flex:none;color:var(--green);}
+
+  .hero-art{position:relative;display:flex;justify-content:center;align-items:center;}
+  .plate{
+    position:relative;width:min(100%,420px);aspect-ratio:1/1;
+    background:radial-gradient(circle at 50% 42%, var(--paper) 0 64%, var(--cream-2) 65% 100%);
+    border-radius:50%;
+    box-shadow:0 30px 60px -20px rgba(46,26,16,0.4), inset 0 0 0 10px rgba(255,255,255,0.5);
+  }
+  .plate svg{position:absolute;inset:0;}
+  .badge-ribbon{
+    position:absolute;top:-14px;right:6%;
+    background:var(--gold);color:var(--cocoa);
+    font-weight:800;font-size:12.5px;letter-spacing:.04em;
+    padding:10px 16px;border-radius:999px;box-shadow:var(--shadow);
+    transform:rotate(6deg);
+  }
+
+  /* ---------- section shells ---------- */
+  section{padding:84px 0;}
+  .section-head{max-width:620px;margin:0 auto 46px;text-align:center;}
+  .section-head h2{font-size:clamp(28px,4vw,40px);margin:12px 0 14px;}
+  .section-head p{color:var(--cocoa-soft);font-size:16px;margin:0;}
+
+  /* ---------- about ---------- */
+  #about{background:var(--paper);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+  .about-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:52px;align-items:center;}
+  @media (max-width:860px){ .about-grid{grid-template-columns:1fr;} }
+  .about-art{
+    border-radius:var(--radius);
+    background:linear-gradient(160deg,var(--cocoa) 0%, var(--cocoa-2) 100%);
+    aspect-ratio:4/5;position:relative;overflow:hidden;box-shadow:var(--shadow);
+  }
+  .about-art svg{position:absolute;inset:0;width:100%;height:100%;}
+  .about-copy h2{margin-bottom:16px;}
+  .about-copy p{color:var(--cocoa-soft);font-size:16px;margin:0 0 16px;}
+  .pill-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;}
+  .pill{
+    background:var(--cream-2);color:var(--cocoa-2);font-weight:700;font-size:13px;
+    padding:9px 16px;border-radius:999px;border:1px solid var(--border);
+  }
+
+  /* ---------- menu ---------- */
+  #menu{background:var(--cream);}
+  .product-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+  @media (max-width:760px){ .product-grid{grid-template-columns:1fr;} }
+  .product-card{
+    background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);
+    padding:30px 28px 28px;box-shadow:var(--shadow);display:flex;flex-direction:column;height:100%;
+  }
+  .product-icon{width:64px;height:64px;margin-bottom:18px;}
+  .product-card h3{font-size:25px;margin-bottom:8px;}
+  .product-card .tag{color:var(--green-dark);font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;display:block;}
+  .product-card p.desc{color:var(--cocoa-soft);font-size:15.5px;margin:0 0 20px;}
+  .size-list{list-style:none;margin:0 0 22px;padding:0;border-top:1px solid var(--border);}
+  .size-list li{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding:12px 0;border-bottom:1px solid var(--border);font-size:14.5px;
+  }
+  .size-list li .name{font-weight:700;color:var(--cocoa);}
+  .size-list li .note{display:block;font-weight:400;color:var(--cocoa-soft);font-size:13px;margin-top:2px;}
+  .size-list li .price{font-weight:800;color:var(--cocoa);white-space:nowrap;font-family:"Playfair Display",serif;font-size:17px;}
+  .product-card .flavors{font-size:13.5px;color:var(--cocoa-soft);margin:0 0 22px;}
+  .product-card .flavors strong{color:var(--cocoa-2);}
+  .product-card .btn{margin-top:auto;align-self:flex-start;}
+  .ship-note{display:flex;gap:10px;align-items:flex-start;background:var(--cream-2);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--cocoa-2);margin-bottom:20px;}
+  .ship-note svg{width:16px;height:16px;flex:none;margin-top:1px;color:var(--green-dark);}
+
+  /* ---------- how it works ---------- */
+  #how{background:var(--green-dark);color:var(--cream);}
+  #how .section-head h2, #how .section-head p{color:var(--cream);}
+  #how .section-head p{opacity:.85;}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+  @media (max-width:860px){ .steps{grid-template-columns:1fr 1fr;} }
+  @media (max-width:520px){ .steps{grid-template-columns:1fr;} }
+  .step{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:24px 20px;}
+  .step .num{font-family:"Playfair Display",serif;font-size:32px;color:var(--gold-light);font-weight:800;margin-bottom:10px;}
+  .step h4{font-size:16px;margin:0 0 8px;font-weight:700;font-family:"Inter",sans-serif;}
+  .step p{margin:0;font-size:14px;opacity:.82;}
+
+  /* ---------- testimonials ---------- */
+  #love{background:var(--paper);}
+  .quote-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  @media (max-width:860px){ .quote-grid{grid-template-columns:1fr;} }
+  .quote-card{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:26px 24px;}
+  .stars{color:var(--gold);font-size:15px;letter-spacing:2px;margin-bottom:12px;}
+  .quote-card p{margin:0 0 16px;font-size:15px;color:var(--cocoa-2);font-style:italic;}
+  .quote-card .who{font-weight:700;font-size:13.5px;color:var(--cocoa-soft);font-style:normal;}
+
+  /* ---------- order / contact ---------- */
+  #order{background:var(--cream);}
+  .order-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:flex-start;}
+  @media (max-width:860px){ .order-grid{grid-template-columns:1fr;} }
+  .contact-card{background:var(--cocoa);color:var(--cream);border-radius:var(--radius);padding:32px 28px;box-shadow:var(--shadow);}
+  .contact-card h3{color:var(--cream);font-size:22px;margin-bottom:10px;}
+  .contact-card p{color:var(--gold-dim);font-size:14.5px;margin:0 0 24px;}
+  .contact-row{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;}
+  .contact-row svg{width:20px;height:20px;flex:none;color:var(--gold-light);margin-top:2px;}
+  .contact-row .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold-dim);margin-bottom:2px;}
+  .contact-row .val{font-weight:700;font-size:15px;}
+  .social-row{display:flex;gap:10px;margin-top:22px;}
+  .social-row a{
+    width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.08);
+    display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--cream);
+    border:1px solid rgba(255,255,255,0.16);transition:background .15s;
+  }
+  .social-row a:hover{background:var(--gold);color:var(--cocoa);}
+
+  form.order-form{background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);padding:32px 28px;box-shadow:var(--shadow);}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  @media (max-width:520px){ .form-row{grid-template-columns:1fr;} }
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+  .field label{font-size:13px;font-weight:700;color:var(--cocoa-2);}
+  .field input, .field select, .field textarea{
+    font-family:"Inter",sans-serif;font-size:15px;padding:12px 14px;border-radius:10px;
+    border:1.5px solid var(--border);background:var(--cream);color:var(--cocoa);outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,151,43,0.18);}
+  .field textarea{resize:vertical;min-height:90px;font-family:inherit;}
+  .form-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-top:6px;}
+  .form-foot p{margin:0;font-size:12.5px;color:var(--cocoa-soft);max-width:280px;}
+  .toast{
+    margin-top:16px;padding:14px 16px;border-radius:12px;background:rgba(11,110,79,0.1);
+    border:1px solid rgba(11,110,79,0.3);color:var(--green-dark);font-size:14px;font-weight:600;
+    display:none;
+  }
+  .toast.show{display:block;}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--cocoa);color:var(--gold-dim);padding:48px 0 28px;}
+  .footer-grid{display:flex;justify-content:space-between;flex-wrap:wrap;gap:28px;align-items:flex-start;}
+  .footer-brand{display:flex;align-items:center;gap:10px;}
+  .footer-brand .brand-mark{width:32px;height:32px;}
+  .footer-brand span{font-family:"Playfair Display",serif;font-weight:800;color:var(--cream);font-size:18px;}
+  footer nav{display:flex;gap:20px;flex-wrap:wrap;}
+  footer nav a{color:var(--gold-dim);text-decoration:none;font-size:14px;font-weight:600;}
+  footer nav a:hover{color:var(--cream);}
+  .footer-bottom{margin-top:34px;padding-top:22px;border-top:1px solid rgba(255,255,255,0.12);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px;color:rgba(227,185,77,0.65);}
+
+  /* ---------- reveal animation ---------- */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .reveal{opacity:1;transform:none;transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav">
+    <a class="brand" href="#home">
+      <svg class="brand-mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="24" cy="24" r="23" fill="#2e1a10"/>
+        <path d="M14 29c0-3 2-4 4-6 1.5-1.4 2-3 2-5 0 2 1 3 2.5 4.2C24.8 24 26 25.5 26 28c0 3.3-2.7 6-6 6s-6-2.7-6-5Z" fill="#e3b94d"/>
+        <path d="M30 20c0-2 1.3-2.8 2.6-4C33.8 15 34 14 34 12.7c0 1.3.2 2.3 1.4 3.3C36.7 17.2 38 18 38 20c0 2.2-1.8 4-4 4s-4-1.8-4-4Z" fill="#c8972b"/>
+      </svg>
+      <span class="brand-name">Kay's Delights<small>Black Cake &amp; Coquito</small></span>
+    </a>
+    <nav class="links">
+      <a href="#about">About</a>
+      <a href="#menu">Menu</a>
+      <a href="#how">Ordering</a>
+      <a href="#love">Reviews</a>
+      <a href="#order">Contact</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary" href="#order">Order Now</a>
+      <button class="burger" id="burgerBtn" aria-label="Open menu" aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#about">About</a>
+    <a href="#menu">Menu</a>
+    <a href="#how">Ordering</a>
+    <a href="#love">Reviews</a>
+    <a href="#order">Contact</a>
+    <a href="#order" style="color:var(--green-dark);">Order Now →</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section id="home" class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Small-batch &middot; Est. in a Jamaican kitchen</span>
+        <h1>Rum-soaked <em>Black Cake</em> &amp; creamy <em>Coquito</em>, made the way Kay makes it.</h1>
+        <p class="lede">Every cake is soaked for weeks, every bottle is blended by hand — no shortcuts, just the family recipe that's been warming up holidays and celebrations for years.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#order">Place an Order</a>
+          <a class="btn btn-outline" href="#menu">See the Menu</a>
+        </div>
+        <div class="trust-row">
+          <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Made fresh to order</span>
+          <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Local pickup &amp; delivery</span>
+          <span><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Black Cake ships nationwide</span>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="badge-ribbon">Holiday orders open!</div>
+        <div class="plate">
+          <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+            <!-- cake slice -->
+            <g transform="translate(60,70)">
+              <path d="M10 220 L150 40 L290 220 Z" fill="#3b2213"/>
+              <path d="M10 220 L150 40 L290 220 Z" fill="#2e1a10" opacity="0.15"/>
+              <rect x="30" y="195" width="240" height="26" rx="6" fill="#e3b94d"/>
+              <g fill="#7a4a24">
+                <circle cx="95" cy="140" r="5"/>
+                <circle cx="150" cy="110" r="4.5"/>
+                <circle cx="190" cy="160" r="5"/>
+                <circle cx="130" cy="170" r="4"/>
+                <circle cx="175" cy="130" r="4"/>
+                <circle cx="110" cy="190" r="4.5"/>
+                <circle cx="215" cy="190" r="4"/>
+              </g>
+              <path d="M30 195 L150 40 L270 195" stroke="#c8972b" stroke-width="4" fill="none" stroke-linecap="round"/>
+            </g>
+            <!-- coquito glass -->
+            <g transform="translate(228,150)">
+              <path d="M6 10 L30 10 L25 92 Q18 100 11 92 Z" fill="#fbf3e3" stroke="#c8972b" stroke-width="2"/>
+              <path d="M8 24 L28 24 L25 40 L11 40 Z" fill="#e8dcc0"/>
+              <rect x="-4" y="0" width="44" height="9" rx="4" fill="#0b6e4f"/>
+              <path d="M36 6 Q46 2 44 -10" stroke="#0b6e4f" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="wrap about-grid">
+      <div class="about-art reveal">
+        <svg viewBox="0 0 300 375" preserveAspectRatio="xMidYMid slice">
+          <rect width="300" height="375" fill="#2e1a10"/>
+          <circle cx="60" cy="40" r="90" fill="#5c3a24" opacity="0.5"/>
+          <circle cx="260" cy="340" r="110" fill="#0b6e4f" opacity="0.35"/>
+          <g transform="translate(60,120)" fill="none" stroke="#e3b94d" stroke-width="3">
+            <path d="M0 110 C 20 20, 160 20, 180 110" />
+            <path d="M10 118 h160" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <g fill="#c8972b" opacity="0.9">
+            <circle cx="90" cy="150" r="4"/>
+            <circle cx="120" cy="135" r="4"/>
+            <circle cx="150" cy="150" r="4"/>
+            <circle cx="105" cy="165" r="3.5"/>
+            <circle cx="135" cy="165" r="3.5"/>
+          </g>
+          <text x="150" y="300" text-anchor="middle" font-family="Playfair Display, serif" font-size="22" fill="#fbf3e3" font-weight="700">Made with love,</text>
+          <text x="150" y="328" text-anchor="middle" font-family="Playfair Display, serif" font-size="22" fill="#e3b94d" font-weight="700">one batch at a time.</text>
+        </svg>
+      </div>
+      <div class="about-copy reveal">
+        <span class="eyebrow">Our Story</span>
+        <h2>From Kay's kitchen to your table.</h2>
+        <p>Kay's Delights started the way most good things do — with a recipe passed down, a houseful of family at Christmastime, and more requests for "just one more cake" than one kitchen could keep up with.</p>
+        <p>Today every Black Cake is still soaked in rum and fruit for weeks before it ever reaches an oven, and every bottle of Coquito is still blended by hand in small batches — rich, spiced, and smooth, just like it's always been.</p>
+        <p>No preservatives, no mixes, no rushing it. If it isn't worth serving to our own family, it doesn't leave the kitchen.</p>
+        <div class="pill-row">
+          <span class="pill">🍰 Family recipe</span>
+          <span class="pill">🥥 Small batch</span>
+          <span class="pill">🇯🇲 Jamaican heritage</span>
+          <span class="pill">🎄 Holiday favorite</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">What We Make</span>
+        <h2>Two traditions, zero shortcuts.</h2>
+        <p>Every order is made fresh to order — please allow lead time, especially around the holidays.</p>
+      </div>
+
+      <div class="product-grid">
+        <!-- BLACK CAKE -->
+        <div class="product-card reveal">
+          <svg class="product-icon" viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="34" width="48" height="20" rx="4" fill="#3b2213"/>
+            <rect x="8" y="30" width="48" height="8" rx="3" fill="#e3b94d"/>
+            <path d="M14 30 Q20 12 32 12 Q44 12 50 30 Z" fill="#3b2213"/>
+            <circle cx="24" cy="24" r="2.4" fill="#c8972b"/>
+            <circle cx="32" cy="19" r="2.4" fill="#c8972b"/>
+            <circle cx="40" cy="25" r="2.4" fill="#c8972b"/>
+          </svg>
+          <span class="tag">Jamaican Black Cake</span>
+          <h3>The Original Black Cake</h3>
+          <p class="desc">Dried fruits soaked in rum and wine for weeks, then baked slow and dark and brushed with more rum while it cools. Rich, moist, and better every day it sits.</p>
+          <ul class="size-list">
+            <li><span class="name">Mini Loaf <span class="note">serves 2–4 · great as a gift</span></span><span class="price">$22</span></li>
+            <li><span class="name">Classic 8" Round <span class="note">serves 10–14</span></span><span class="price">$48</span></li>
+            <li><span class="name">Celebration 10" Round <span class="note">serves 18–24 · tiers available</span></span><span class="price">$78</span></li>
+            <li><span class="name">Wedding &amp; Event Tiers <span class="note">custom sizing, fruit, and finish</span></span><span class="price">Quote</span></li>
+          </ul>
+          <div class="ship-note">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 7h13v10H3z" stroke="currentColor" stroke-width="1.8"/><path d="M16 10h3l2 2.5V17h-5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="18.5" r="1.8" stroke="currentColor" stroke-width="1.6"/><circle cx="17.5" cy="18.5" r="1.8" stroke="currentColor" stroke-width="1.6"/></svg>
+            Ships nationwide in rum-soaked cheesecloth and an airtight tin — it only gets better in transit.
+          </div>
+          <a class="btn btn-gold" href="#order">Order Black Cake</a>
+        </div>
+
+        <!-- COQUITO -->
+        <div class="product-card reveal">
+          <svg class="product-icon" viewBox="0 0 64 64" fill="none">
+            <path d="M18 10h28l-4 42q-1 8-10 8t-10-8Z" fill="#fbf3e3" stroke="#c8972b" stroke-width="2"/>
+            <path d="M20 24h24l-2.3 16H22.3Z" fill="#e8dcc0"/>
+            <rect x="12" y="6" width="40" height="8" rx="3" fill="#0b6e4f"/>
+          </svg>
+          <span class="tag">Jamaican Coquito</span>
+          <h3>Creamy Coconut Coquito</h3>
+          <p class="desc">A velvety coconut-rum nog spiced with cinnamon, nutmeg, and a whisper of vanilla. Shaken (not stirred) and always better the next day — if it lasts that long.</p>
+          <p class="flavors"><strong>Flavors:</strong> Classic Coconut &middot; Spiced Rum &middot; Chocolate &middot; Pistachio (seasonal)</p>
+          <ul class="size-list">
+            <li><span class="name">375ml Bottle <span class="note">a taste for one, a gift for anyone</span></span><span class="price">$16</span></li>
+            <li><span class="name">750ml Bottle <span class="note">the party size</span></span><span class="price">$28</span></li>
+            <li><span class="name">4-Pack Gift Set <span class="note">mixed flavors, ribboned</span></span><span class="price">$95</span></li>
+            <li><span class="name">Bulk / Event Order <span class="note">weddings, parties, corporate gifts</span></span><span class="price">Quote</span></li>
+          </ul>
+          <div class="ship-note">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Local pickup &amp; delivery only (it's a dairy-and-rum nog — it needs to stay cold and this one's 21+).
+          </div>
+          <a class="btn btn-gold" href="#order">Order Coquito</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow" style="color:var(--gold-light);">How Ordering Works</span>
+        <h2>Simple, personal, worth the wait.</h2>
+        <p>Everything is made in small batches to order — here's what to expect.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal">
+          <div class="num">01</div>
+          <h4>Tell us what you need</h4>
+          <p>Pick your cake size or Coquito flavor and send us the details through the form below.</p>
+        </div>
+        <div class="step reveal">
+          <div class="num">02</div>
+          <h4>We confirm &amp; quote</h4>
+          <p>We'll reach out within a day to confirm your order, pricing, and pickup, delivery, or shipping date.</p>
+        </div>
+        <div class="step reveal">
+          <div class="num">03</div>
+          <h4>We make it fresh</h4>
+          <p>Your Black Cake keeps soaking and your Coquito is blended just before it's handed to you.</p>
+        </div>
+        <div class="step reveal">
+          <div class="num">04</div>
+          <h4>Pickup, delivery, or shipping</h4>
+          <p>Local pickup and delivery available; Black Cake also ships nationwide.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="love">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Customer Love</span>
+        <h2>"It tastes like home."</h2>
+        <p>A few words from folks who've ordered before.</p>
+      </div>
+      <div class="quote-grid">
+        <div class="quote-card reveal">
+          <div class="stars">★★★★★</div>
+          <p>"Tasted exactly like my grandmother's black cake. Rich, boozy, perfectly moist — I've already ordered three more for Christmas gifts."</p>
+          <div class="who">— Keisha M.</div>
+        </div>
+        <div class="quote-card reveal">
+          <div class="stars">★★★★★</div>
+          <p>"The Coquito disappeared in one evening. Smooth, perfectly spiced, not too sweet. Ordering the 750ml next time."</p>
+          <div class="who">— Andre T.</div>
+        </div>
+        <div class="quote-card reveal">
+          <div class="stars">★★★★★</div>
+          <p>"Ordered a celebration cake for my mom's birthday and it was the centerpiece of the whole table. Worth every bit of the wait."</p>
+          <div class="who">— Simone R.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORDER / CONTACT -->
+  <section id="order">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Get In Touch</span>
+        <h2>Ready to order?</h2>
+        <p>Fill out the form and we'll follow up to confirm details, pricing, and your pickup, delivery, or ship date.</p>
+      </div>
+
+      <div class="order-grid">
+        <div class="contact-card reveal">
+          <h3>Kay's Delights</h3>
+          <p>We typically respond within 24 hours.</p>
+
+          <div class="contact-row">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 5a2 2 0 0 1 2-2h2l2 5-2 2a12 12 0 0 0 6 6l2-2 5 2v2a2 2 0 0 1-2 2A17 17 0 0 1 3 5Z" stroke="currentColor" stroke-width="1.6"/></svg>
+            <div><div class="lbl">Call or text</div><div class="val">(555) 014-2837</div></div>
+          </div>
+          <div class="contact-row">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <div><div class="lbl">Email</div><div class="val">hello@kaysdelights.com</div></div>
+          </div>
+          <div class="contact-row">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9.5" r="2.2" stroke="currentColor" stroke-width="1.6"/></svg>
+            <div><div class="lbl">Pickup &amp; local delivery</div><div class="val">Greater metro area</div></div>
+          </div>
+          <div class="contact-row">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="17" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 2v4M16 2v4M3 9h18" stroke="currentColor" stroke-width="1.6"/></svg>
+            <div><div class="lbl">Holiday pre-orders</div><div class="val">Close Dec 15 — order early!</div></div>
+          </div>
+
+          <div class="social-row">
+            <a href="https://instagram.com/kaysdelights" aria-label="Instagram" target="_blank" rel="noopener">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg>
+            </a>
+            <a href="https://facebook.com/kaysdelights" aria-label="Facebook" target="_blank" rel="noopener">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M14 21v-7h2.5l.5-3H14V9c0-1 .3-1.7 1.8-1.7H17V4.3C16.6 4.2 15.5 4 14.3 4 11.8 4 10 5.5 10 8.3V11H7.5v3H10v7Z" fill="currentColor"/></svg>
+            </a>
+            <a href="mailto:hello@kaysdelights.com" aria-label="Email">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <form class="order-form reveal" id="orderForm">
+          <div class="form-row">
+            <div class="field">
+              <label for="name">Full name</label>
+              <input type="text" id="name" name="name" placeholder="Your name" required>
+            </div>
+            <div class="field">
+              <label for="phone">Phone</label>
+              <input type="tel" id="phone" name="phone" placeholder="(555) 555-5555" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" required>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="product">What would you like?</label>
+              <select id="product" name="product">
+                <option>Jamaican Black Cake</option>
+                <option>Coquito</option>
+                <option>Both — Black Cake &amp; Coquito</option>
+                <option>Not sure yet — just ask!</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fulfillment">Pickup, delivery, or shipping?</label>
+              <select id="fulfillment" name="fulfillment">
+                <option>Local Pickup</option>
+                <option>Local Delivery</option>
+                <option>Nationwide Shipping (Black Cake only)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="date">Needed by (date)</label>
+            <input type="date" id="date" name="date">
+          </div>
+          <div class="field">
+            <label for="message">Tell us more</label>
+            <textarea id="message" name="message" placeholder="Size, flavor, quantity, occasion — anything we should know!"></textarea>
+          </div>
+          <div class="form-foot">
+            <p>Submitting opens your email app with the details filled in, ready to send to us.</p>
+            <button type="submit" class="btn btn-primary">Send Order Request</button>
+          </div>
+          <div class="toast" id="formToast">Thanks! Your email app should open with your order details — just hit send and we'll be in touch soon. 🎂</div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="23" fill="#fbf3e3"/>
+          <path d="M14 29c0-3 2-4 4-6 1.5-1.4 2-3 2-5 0 2 1 3 2.5 4.2C24.8 24 26 25.5 26 28c0 3.3-2.7 6-6 6s-6-2.7-6-5Z" fill="#2e1a10"/>
+          <path d="M30 20c0-2 1.3-2.8 2.6-4C33.8 15 34 14 34 12.7c0 1.3.2 2.3 1.4 3.3C36.7 17.2 38 18 38 20c0 2.2-1.8 4-4 4s-4-1.8-4-4Z" fill="#0b6e4f"/>
+        </svg>
+        <span>Kay's Delights</span>
+      </div>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#menu">Menu</a>
+        <a href="#how">Ordering</a>
+        <a href="#love">Reviews</a>
+        <a href="#order">Contact</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> Kay's Delights. Made with love and a little rum.</span>
+      <span>Handcrafted Jamaican Black Cake &amp; Coquito</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // mobile menu toggle
+  const burger = document.getElementById('burgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  burger.addEventListener('click', () => {
+    const open = mobileMenu.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    mobileMenu.classList.remove('open');
+    burger.setAttribute('aria-expanded', 'false');
+  }));
+
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('in'));
+  }
+
+  // order form -> mailto
+  const form = document.getElementById('orderForm');
+  const toast = document.getElementById('formToast');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const name = (data.get('name') || '').toString();
+    const phone = (data.get('phone') || '').toString();
+    const email = (data.get('email') || '').toString();
+    const product = (data.get('product') || '').toString();
+    const fulfillment = (data.get('fulfillment') || '').toString();
+    const date = (data.get('date') || '').toString();
+    const message = (data.get('message') || '').toString();
+
+    const subject = `Order Request: ${product}`;
+    const bodyLines = [
+      `Name: ${name}`,
+      `Phone: ${phone}`,
+      `Email: ${email}`,
+      `Product: ${product}`,
+      `Fulfillment: ${fulfillment}`,
+      `Needed by: ${date || 'Not specified'}`,
+      '',
+      'Details:',
+      message || '(none provided)'
+    ];
+    const mailto = `mailto:hello@kaysdelights.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+    window.location.href = mailto;
+
+    toast.classList.add('show');
+  });
+</script>
+</body>
+</html>
