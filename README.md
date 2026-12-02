@@ -421,3 +421,7 @@ d3 from public CDNs.
 
 ### Round 22 — passenger extras
 - 🎵 songs until we're there, ⛽ quick stops (gas, bathroom, coffee… in Apple/Google Maps), 🌉 bridge countdown + alert, 🔔 10-minute arrival alarm, 📒 trip log (saves itself when you arrive)
+
+### Round 23 — North Pole live (Dec 1–24)
+- Santa's Village is on the globe all December: Santa, the elves, the reindeer and Mrs. Claus say what they're doing right now (workshop season → packing week → Dec 23 test flights every 20 min → Christmas Eve last-minute checks and countdown)
+- 🎥 Visit the North Pole, a pinned "North Pole live" line, and a smaller holiday box in December (2 pinned lines)

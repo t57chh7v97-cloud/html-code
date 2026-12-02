@@ -208,7 +208,7 @@
   #bedtime .big{font-size:22px;font-weight:700;line-height:1.3}
   #bedtime .sub{margin-top:10px;font-size:14px;opacity:.9}
   #bedClose{position:absolute;right:8px;top:6px;border:0;background:none;color:#fff;font-size:18px;opacity:.7;cursor:pointer;padding:6px}
-  .npb{position:fixed;z-index:4;pointer-events:none;transform:translate(-50%,calc(-100% - 10px));background:#fffdf7;color:#1d1d1f;font:600 12.5px/1.25 system-ui,-apple-system,sans-serif;padding:6px 10px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:nowrap;animation:npPop .35s ease-out}
+  .npb{position:fixed;z-index:4;pointer-events:none;transform:translate(-50%,calc(-100% - 10px));background:#fffdf7;color:#1d1d1f;font:600 12.5px/1.25 system-ui,-apple-system,sans-serif;padding:6px 10px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:normal;max-width:min(58vw,240px);width:max-content;text-align:center;animation:npPop .35s ease-out}
   .npb::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fffdf7}
   .npb.mrs{background:#ffe8ec;font-size:13.5px} .npb.mrs::after{border-top-color:#ffe8ec}
   @keyframes npPop{from{opacity:0;transform:translate(-50%,calc(-100% - 2px)) scale(.7)}to{opacity:1}}
@@ -248,6 +248,7 @@
   #overChip{position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:5;padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;
     background:rgba(16,60,40,.85);border-color:rgba(120,220,160,.35);color:#fff6d6}
   @media (min-width:721px) and (max-width:1180px){ #overChip{top:auto;bottom:20px} }
+  @media (max-width:720px){ #overChip{white-space:normal;text-align:center;border-radius:16px;max-width:calc(100vw - 110px);line-height:1.3} }
   .ctry{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:rgba(235,240,255,.78);
     text-shadow:0 0 4px #000,0 0 10px #000,0 1px 2px #000;will-change:transform}
   .clbl i{width:5px;height:5px;border-radius:50%;background:#e6ecfa;box-shadow:0 0 4px #000;flex:none}
@@ -1051,7 +1052,7 @@ function frame(){
 
   updateSanta(now); updateSantaModel(tNow); updateStopDots();
   if (mode==='globe' && santaCam){
-    if (!santaCardOn() && !FLY.on) exitSantaCam();
+    if (!santaCardOn() && !FLY.on && !(typeof npSeason==='function' && npSeason(simNow()))) exitSantaCam();
     else { stepSantaCam(); renderer.render(globeScene,camS);
       updateCityLabels(M, camS, true); updateOverChip(); updateDeerTags(); pinLbl.style.display='none'; moonLbl.style.display='none'; santaLbl.style.display='none';
       sunLbl.style.display='none'; earthLbl.style.display='none'; seasonMarks.forEach(m=>m.el.style.display='none'); }
@@ -1138,7 +1139,7 @@ function updateOverChip(force){
   let txt;
   const nph=FLY.on?'':npPhase();
   if (FLY.on) txt='';
-  else if (!santa.on && !santa.done) txt = nph==='bye' ? `👋 Mrs. Claus and the elves are saying goodbye · takeoff in ${mmss(santa.takeoffIn*1000)}` : '🛷 Parked at the North Pole · getting ready';
+  else if (!santa.on && !santa.done) txt = nph==='bye' ? `👋 Mrs. Claus and the elves are saying goodbye · takeoff in ${mmss(santa.takeoffIn*1000)}` : (EXTRAS_READY && typeof npSeason==='function' && npSeason(simNow()) ? (()=>{ const st=npStatus(simNow()); return `${st.stage} · Santa is ${st.S.replace(/^\S+\s/,'')}`; })() : '🛷 Parked at the North Pole · getting ready');
   else if (santa.done) txt = nph==='welcome' ? '🏡 Welcome home! Mrs. Claus has hot cocoa ready ☕' : '🛷 Home at the North Pole';
   else if (nph==='bye' && santa.idx===0 && santa.status==='fly') txt='👋 Liftoff! The elves are waving goodbye';
   else if (nph==='cheer') txt='🛬 Coming in to land at the North Pole — the elves are cheering!';
@@ -1725,20 +1726,21 @@ function updatePuff(t){ const k=(t-puffT)/800; for (const q of puffs){ if (k<0||
   q.p.visible=true; const r=.05+k*.35; q.p.position.set(q.sx+Math.cos(q.a)*r*.6, -.05+Math.sin(Math.PI*k)*.12, q.z+Math.sin(q.a)*r);
   q.p.scale.setScalar(.6+k*1.8); q.p.material.opacity=.85*(1-k); } }
 function updateSantaModel(t){
-  const show = (santaCardOn() || FLY.on) && mode==='globe';
+  const show = (santaCardOn() || FLY.on || (EXTRAS_READY && typeof npSeason==='function' && npSeason(simNow()))) && mode==='globe';
   santaRig.visible = show; if (!show){ updateNorthPole(t,false); return; }
   // where: flying the route, hovering at a stop, or parked at the North Pole
   let lat, lon, toward;
   if (FLY.on){ flyStep(t); lat=FLY.lat; lon=FLY.lon; toward=[0,0,FLY.aLat,FLY.aLon]; }
   else if (santa.on){ lat=santa.lat; lon=santa.lon; toward=santa.next||santa.stop; }
   else { const vp=ROUTE[0]; lat=vp[2]; lon=vp[3]; toward=ROUTE[1]; }          // parked in its spot in the village, facing the first stop
+  const testFly = !FLY.on && !santa.on && EXTRAS_READY && typeof npTestFlightNow==='function' && npTestFlightNow(simNow()); if (testFly){ const p=npTestFlightPos(simNow()); lat=p.lat; lon=p.lon; toward=p.toward; }
   _su.copy(llToEcef(lat,lon));
   if (toward){ _sf.copy(llToEcef(toward[2],toward[3])).addScaledVector(_su,-_su.dot(llToEcef(toward[2],toward[3]))); }
   if (!toward || _sf.lengthSq()<1e-10) _sf.set(0,0,1).addScaledVector(_su,-_su.z);
   _sf.normalize(); _sr.crossVectors(_su,_sf).normalize();
-  const flying = FLY.on || (santa.on && santa.status==='fly');
+  const flying = FLY.on || (santa.on && santa.status==='fly') || testFly;
   const atStop = !FLY.on && santa.on && santa.status==='at';
-  const parked = !FLY.on && !santa.on;
+  const parked = !FLY.on && !santa.on && !testFly;
   // smooth descents and climbs: whenever he switches between flying, a rooftop and the North Pole, ease the height over ~1 s
   const st = atStop?'at':parked?'park':'fly';
   if (st!==santaAlt.st){ santaAlt.prev=santaAlt.st; santaAlt.from=santaAlt.st?santaAlt.cur:null; santaAlt.t0=t; santaAlt.st=st; santaAlt.dur = st==='park'||santaAlt.prev==='park' ? 1800 : st==='at' ? 1500 : 900; santaAlt.puffed=false; }
@@ -1902,18 +1904,18 @@ function updateNorthPole(t, show){
   // bubbles: only when the camera is close enough to see the village
   const cam = santaCam ? camS : camG; NP.g.updateMatrixWorld(true);
   const secUp = santa.y!=null ? (simNow()-routeT0(santa.y))/1000-ROUTE[0][4] : 0;
-  const lines = ph==='bye' ? NP_LINES[secUp<0?'bye0':'bye1'] : NP_LINES[ph] || null;
+  const lines = ph==='bye' ? NP_LINES[secUp<0?'bye0':'bye1'] : NP_LINES[ph] || (EXTRAS_READY && typeof npSeason==='function' && npSeason(simNow()) ? npLines(simNow()) : null);
   NP.g.getWorldPosition(_npv); const dist=cam.position.distanceTo(_npv);
   _npn.copy(_npv).normalize(); const facing=_npn.dot(cam.position.clone().sub(_npv))>0;
   NP.bubbles.forEach((b,i)=>{
-    const L=lines&&lines[i]; if (!L || dist>.12 || !facing){ b.style.display='none'; return; }
+    const L=lines&&lines[i]; if (!L || dist>.2 || !facing){ b.style.display='none'; return; }
     const who = L[0]==='mrs' ? M.m : NP.elves[L[0]].e; const top = L[0]==='mrs' ? .82 : .66;
     _npv.set(who.position.x, who.position.y+top, who.position.z); who.parent.localToWorld(_npv); _npv.project(cam);
     if (_npv.z>1 || Math.abs(_npv.x)>1.1 || Math.abs(_npv.y)>1.1){ b.style.display='none'; return; }
     // stagger the elves so they don't all talk at once
     const on = L[0]==='mrs' || ((t/1000+i*1.7)%6)<4.2; if (!on){ b.style.display='none'; return; }
     if (b.textContent!==L[1]) b.textContent=L[1]; b.classList.toggle('mrs',L[0]==='mrs');
-    b.style.display='block'; b.style.left=((_npv.x+1)/2*innerWidth)+'px'; b.style.top=((1-_npv.y)/2*innerHeight)+'px';
+    b.style.display='block'; b.style.left=Math.max(Math.min(innerWidth*.29,130)+6,Math.min(innerWidth-Math.min(innerWidth*.29,130)-6,(_npv.x+1)/2*innerWidth))+'px'; b.style.top=((1-_npv.y)/2*innerHeight)+'px';
   });
 }
 
@@ -2133,7 +2135,6 @@ function updateHoliday(now){
       const v=santaVisitFor(current, santa.y||lpYear(now));
       checkBedtime(now, v);
       if (santaCardOn()) html += `<small>🎅 Santa's stop nearest you: ${esc(placeName(v.stop))}</small>`;
-      else if (dd>=1) html += `<small>Santa's route comes from Google Santa Tracker — track him live on Christmas Eve</small>`;
       if (EXTRAS_READY) html += letterLine(now);
     } else {
       const label = holName(a), today=H.today, base=dayNum(a.y,a.m,a.d);
@@ -2164,7 +2165,7 @@ function updateHoliday(now){
 var HS_OPEN=false;
 const HS_PIN=/evPin|pLive|ytBtn|liveDot|LIVE|Happy birthday|shadow is on Earth|[Pp]arade|🎅|Santa|😴|Clocks go|Trick-or-treating|Hanukkah night|Kwanzaa day|tree lighting|[Ff]ireworks|Already 20|Next to celebrate|20\d\d in |Unwrap your presents|April Fools|pranks|elf is hiding|Dinner wave|of Christmas: |Spooky meter|Turkey comes out|Turkey is resting|Carving time|Your town is Santa|Midnight wave|plant trees|Herald Square now|Presents in|Christmas morning!|Kickoff in|Game on now|Parade eve|❌|Happy National|Happy Native|Happy Grandparents|Happy Siblings|Happy World|Kindness Week|Leftovers|Host to-do|School starts|Trip \d|Tracking your trip|busiest travel|Next bridge|songs? until/;
 function stripSplit(ex){ const parts=ex.match(/<small[\s\S]*?<\/small>/g)||[]; const pin=[], more=[]; parts.forEach(x=>{ const links=(x.match(/<a /g)||[]).length, activity=links>=2 && !/LIVE|ytBtn|liveDot/.test(x); (HS_PIN.test(x)&&!activity?pin:more).push(x); });   // lines of activity links (tree · Secret Santa…) always fold away
-  while (pin.length>3) more.unshift(pin.pop());   // at most 3 lines stay out — the rest fold into More so the box never takes over the screen
+  const cap = theme==='christmas' ? 2 : 3; while (pin.length>cap) more.unshift(pin.pop());   // at most 3 lines stay out — the rest fold into More so the box never takes over the screen
   if (more.length<2) return parts.join('');
   return pin.join('')+(HS_OPEN?more.join(''):'')+`<small class="hsMore"><a href="#" id="hsMoreBtn">${HS_OPEN?'Show less ▴':`More (${more.length}) ▾`}</a></small>`; }
 // safety net: never leave an empty pop-up's dark backdrop over the app (it would block every tap)
@@ -6093,7 +6094,7 @@ function santaWarnTick(now){ if (!current || typeof santa==='undefined' || !sant
     toast(msg); try{ sfx('ding'); if (window.Notification && Notification.permission==='granted') new Notification('🎅 Santa Tracker',{body:msg}); }catch(e){} }
   if (!SW16.snap && ((santa.status==='at' && santa.stop===v.stop) || santa.idx>ROUTE.indexOf(v.stop))){ SW16.snap=1; const S=store.get('santaCam',{}), y=santa.y||lpYear(now); if (!S[y]){ S[y]={town:placeName(v.stop),at:+now,presents:santa.presents||0}; store.set('santaCam',S); toast('📸 The Santa cam snapped a photo of Santa in your town! Open it from the Santa links.'); } } }
 function myStopLine(now){ if (theme!=='christmas' || !current || typeof santa==='undefined' || !ROUTE.length) return ''; const v=santaVisitFor(current,santa.y||lpYear(now)); if (!v.stop) return ''; const n=ROUTE.indexOf(v.stop); if (n<0) return '';
-  const tot=ROUTE.length-1, left=santa.on?Math.max(0,n-Math.max(0,santa.idx)):0; return `<small>📊 Your town is Santa’s stop #${n.toLocaleString()} of ${tot.toLocaleString()}${santa.on?(left>0?` · ${left.toLocaleString()} stop${left===1?'':'s'} to go`:santa.idx>n?' · ✅ visited!':' · he’s here!'):''}${store.get('santaCam',{})[santa.y||lpYear(now)]?' · 📸 <a href="#" id="camGo">Santa cam photo</a>':''}</small>`; }
+  const tot=ROUTE.length-1, left=santa.on?Math.max(0,n-Math.max(0,santa.idx)):0; return `<small>📊 Your town is Santa’s stop #${n.toLocaleString()} of ${tot.toLocaleString()}${santa.on?(left>0?` · ${left.toLocaleString()} stop${left===1?'':'s'} to go`:santa.idx>n?' · ✅ visited!':' · he’s here!'):''}${(santa.on||santa.done)&&store.get('santaCam',{})[santa.y||lpYear(now)]?' · 📸 <a href="#" id="camGo">Santa cam photo</a>':''}</small>`; }
 function openSantaCamPhoto(){ const y=santa.y||lpYear(simNow()), S=store.get('santaCam',{})[y]; if (!S){ toast('📸 The Santa cam takes a photo when Santa reaches your town on Christmas Eve.'); return; }
   showModal(`<h3>📸 Santa cam</h3><canvas id="camC" width="720" height="540" style="width:100%;border-radius:10px"></canvas><button class="btn primary" id="camShare" style="margin-top:8px">Share…</button>`);
   const c=$('camC'), x=c.getContext('2d'), g=x.createLinearGradient(0,0,0,540); g.addColorStop(0,'#0b1838'); g.addColorStop(1,'#25406e'); x.fillStyle=g; x.fillRect(0,0,720,540);
@@ -6918,6 +6919,39 @@ var _om22=openMore; openMore=function(){ _om22(); const grid=document.querySelec
 // add them to the Thanksgiving “Travel & navigating” category too
 var _tgHub22=tgHub; tgHub=function(){ const H=_tgHub22(); H[0][2].push(['🎵','Songs until there',openSongs],['⛽','Quick stops',openQuickStops],['📒','Trip log',openTripLog]); return H; };
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {openSongs,openQuickStops,openTripLog,bridgeAhead,AWT,arrivalTick,bridgeTick});
+
+/* =========================================================
+   ROUND 23 — 🎅 North Pole live, Dec 1–24: Santa, the elves, the reindeer and Mrs. Claus getting ready for takeoff
+   (workshop season → packing → Dec 23 test flights → Christmas Eve last-minute checks), shown on the globe and in the holiday box
+   ========================================================= */
+function npSeason(now){ if (theme!=='christmas' || !current || !ROUTE.length) return false; const lp=localParts(now,current); if (lp.month!==11 || lp.day<1 || lp.day>24) return false; return !(typeof santa!=='undefined' && (santa.on||santa.done)); }
+function npTakeoff(){ try{ return new Date(routeT0(santa.y||lpYear(simNow()))+ROUTE[0][4]*1000); }catch(e){ return null; } }
+function npStatus(now){ const lp=localParts(now,current), d=lp.day, h=lp.hour, night=h>=22||h<6, to=npTakeoff(), msTo=to?to-now:1e12, r=_rng(d*31+Math.floor(h/2)), pick=a=>a[Math.floor(r()*a.length)];
+  let stage, S, E, R, M;
+  if (d===24){ stage='🚀 Christmas Eve — final preparations';
+    if (msTo<2*3600000){ S='🧥 putting on his big red suit and doing the final countdown'; E='🎁 tying the giant sack onto the sleigh'; R='🔔 getting harnessed — Rudolph in front!'; M='💋 packing Santa a thermos of hot cocoa'; }
+    else if (msTo<6*3600000){ S='📋 doing last-minute checks — list ✅ map ✅ magic dust ✅'; E='🔧 checking every bolt and bell on the sleigh'; R='🥕 eating a big dinner of magic oats & carrots'; M='🧣 knitting Santa a fresh scarf for the cold night'; }
+    else { S='🌦️ getting a weather briefing for tonight’s flight'; E='🎁 loading the last presents into the sack'; R='💤 resting up for the big night'; M='🍪 baking a giant batch of cookies for the trip'; } }
+  else if (d===23){ stage='✈️ Test flight day!'; const tf=npTestFlightNow(now); S=tf?'🛷 out on a TEST FLIGHT around the village!':'🔍 inspecting the sleigh — runners waxed, bells polished'; E=tf?'📡 tracking the test flight from Mission Control':'🧰 tuning the sleigh’s magic engine'; R=tf?'💨 flying test laps over the North Pole':'🔴 checking that Rudolph’s nose is shining bright'; M='🥪 packing snacks for tomorrow’s trip'; }
+  else if (d>=20){ stage='📦 Packing week'; S=pick(['🗺️ planning the route around the world','📜 checking the Nice List one last time']); E=pick(['📦 sorting presents by country','🏷️ putting name tags on every present','🎁 loading presents into the big sack']); R=pick(['🥕 eating extra magic oats for energy','🏋️ doing endurance training','🌙 practicing night landings on rooftops']); M=pick(['🧵 pressing Santa’s red suit','🍪 baking cookies for the elves','☕ making hot cocoa for the night shift']); }
+  else if (d>=11){ stage='🏭 Workshop rush'; S=pick(['📜 checking his list twice','✉️ reading letters from kids','🔎 deciding who’s naughty or nice']); E=pick(['🎨 painting toys','🎀 wrapping presents','🧸 sewing teddy bears','🚂 building toy trains','🎮 testing video games (very carefully!)']); R=pick(['🛫 practicing takeoffs','🌌 flying training laps under the Northern Lights','🦌 racing each other around the village']); M=pick(['🧵 sewing Santa’s suit','🍪 baking cookies','🎄 decorating the village tree']); }
+  else { stage='🎄 Workshop season begins'; S=pick(['✉️ reading letters from kids all over the world','📜 starting the Naughty & Nice List','🗺️ looking over this year’s route']); E=pick(['🔨 building toys','🪚 making wooden rocking horses','🤖 building robot toys','🧩 putting together puzzles']); R=pick(['🌿 grazing and resting','🛫 practicing short flights','❄️ playing in the snow']); M=pick(['🍪 baking the first batch of cookies','🎄 decorating Santa’s Village','🧣 knitting scarves for the elves']); }
+  if (night && d<24){ E='😴 sleeping — the night-shift elves keep the workshop humming'; R='💤 sleeping in the stable'; if (d<23) S='😴 fast asleep (he needs his rest!)'; M='📖 reading a book by the fireplace'; }
+  return {stage,S,E,R,M,msTo,to}; }
+// Dec 23: a 4-minute test flight around the village every 20 minutes
+function npTestFlightNow(now){ if (!current) return false; const lp=localParts(now,current); if (lp.month!==11 || lp.day!==23 || lp.hour<8 || lp.hour>=21) return false; return (lp.minute%20)<4; }
+function npTestFlightPos(now){ const lp=localParts(now,current), k=((lp.minute%20)*60+lp.second)/240, a=k*Math.PI*2, v=ROUTE[0], R=0.012, lat=v[2]+Math.sin(a)*R, lon=v[3]+Math.cos(a)*R*10.6, a2=a+0.3; return {lat,lon,toward:[0,0,v[2]+Math.sin(a2)*R,v[3]+Math.cos(a2)*R*10.6],k}; }
+function npLines(now){ const s=npStatus(now), strip=t=>t.replace(/^\S+\s/,''); return [['mrs',`I’m ${strip(s.M)}`],[0,`We’re ${strip(s.E)}`],[3,s.msTo<86400000&&s.msTo>0?`Takeoff in ${fmtCountdown(s.msTo)}!`:'Only '+(25-localParts(now,current).day)+' days to go!'],[4,`Reindeer are ${strip(s.R)}`]]; }
+function npLine(now){ if (!npSeason(now)) return ''; const s=npStatus(now); return `<small class="evPin">🎅 <b>North Pole live:</b> Santa is ${s.S.replace(/^\S+\s/,'')} · <a href="#" id="r23Np">see everyone</a></small>`; }
+function openNorthPoleLive(){ const now=simNow(); if (!npSeason(now)){ showModal(`<h3>🎅 North Pole live</h3><p>North Pole live runs from December 1 until Santa takes off on Christmas Eve.</p>`); return; } const s=npStatus(now);
+  showModal(`<h3>🎅 North Pole live</h3><div class="advMsg" style="font-weight:700">${s.stage}${s.to&&s.msTo>0?`<br><small>🛷 Takeoff in <span id="npCd">${s.msTo>86400000?Math.floor(s.msTo/86400000)+'d ':''}${fmtCountdown(s.msTo%86400000)}</span> (${_fmtHM(s.to)} your time, Dec 24)</small>`:''}</div>
+    ${[['🎅','Santa',s.S],['🧝','The elves',s.E],['🦌','The reindeer',s.R],['👵','Mrs. Claus',s.M]].map(x=>`<div class="gBoardR" style="padding:7px 0;align-items:flex-start"><span style="font-size:28px">${x[0]}</span><span style="flex:1;margin-left:10px"><b>${x[1]}</b><br>${x[2]}</span></div>`).join('')}
+    <button class="btn primary" id="npGo" style="display:block;margin:10px auto 0">🎥 Visit the North Pole</button><p class="mut" style="text-align:center">Zoom all the way in to hear what they’re saying!${localParts(now,current).day===23?' Test flights take off every 20 minutes today.':''}</p>`);
+  $('npGo').onclick=()=>{ closeModal(); if (mode!=='globe') setMode('globe'); setTimeout(()=>{ try{ enterSantaCam(); }catch(e){ flyToLL(ROUTE[0][2],ROUTE[0][3],1.2); } toast('🎅 Welcome to Santa’s Village!'); },100); }; }
+var _ss23=stripSplit; stripSplit=function(ex){ const l=current?npLine(simNow()):''; return _ss23(l+ex); };
+document.addEventListener('click',e=>{ const a=e.target.closest('a,button'); if (a && a.id==='r23Np'){ e.preventDefault(); openNorthPoleLive(); } });
+var _om23=openMore; openMore=function(){ _om23(); const grid=document.querySelector('#xBody .moreGrid'); if (!grid||!npSeason(simNow())) return; const b=document.createElement('button'); b.className='moreItem'; b.innerHTML='<span class="mi">🎅</span><b>North Pole live</b><small>What everyone’s doing</small>'; b.onclick=openNorthPoleLive; grid.prepend(b); };
+if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {openNorthPoleLive,npStatus,npSeason,npTestFlightNow});
 
 var _zAxis=new THREE.Vector3(0,0,1); EXTRAS_READY=true;
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) window.__x={ISS,issNextPass,issAt,sunAt,sunState,get current(){return current;},GAME,LAYERS,SET,layerNote,noteFor};
