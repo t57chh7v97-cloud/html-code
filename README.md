@@ -428,3 +428,7 @@ d3 from public CDNs.
 
 ### Round 24
 - 🎄 Christmas activities organized into 6 categories (Settings, More, and one link in the holiday box); the December box keeps only news
+
+### Round 25
+- 📬 Letter progress (reindeer mail → elves got it → Dec 20 note from Santa → reply on Christmas Eve), 🗓️ Santa's Village calendar (a new thing unlocks each day), 🧑‍💻 code the sleigh, 🥁 elf band, 🐧 penguin slide, 🎨 Santa's canvas coloring, 🗺️ where in the world is Santa? (live on Christmas Eve), 🌐 "Merry Christmas" in the language of each stop, 🚀 speed vs a rocket + next-stop weather in the sleigh dashboard
+- Cookies/milk/carrots math: 2–3 cookies, 1 glass of milk, 2–3 carrots per house · the pin shrinks as you zoom in
