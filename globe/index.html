@@ -6953,6 +6953,34 @@ document.addEventListener('click',e=>{ const a=e.target.closest('a,button'); if 
 var _om23=openMore; openMore=function(){ _om23(); const grid=document.querySelector('#xBody .moreGrid'); if (!grid||!npSeason(simNow())) return; const b=document.createElement('button'); b.className='moreItem'; b.innerHTML='<span class="mi">🎅</span><b>North Pole live</b><small>What everyone’s doing</small>'; b.onclick=openNorthPoleLive; grid.prepend(b); };
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {openNorthPoleLive,npStatus,npSeason,npTestFlightNow});
 
+/* =========================================================
+   ROUND 24 — 🎄 Christmas activities organized into categories (holiday box keeps only news; one link opens the rest)
+   ========================================================= */
+function xmHub(){ const now=simNow(), H=[
+  ['🎅','Santa & his trip',[['🎅','North Pole live',openNorthPoleLive],['✉️','Letter to Santa',()=>openLetter()],['😇','Naughty or nice?',openNaughtyNice],['📜','Nice List certificate',openCertificate],['⏱️','Guess his arrival',openSantaGuess],['🍪','Friends’ cookies',openFriendsCookies],['📖','Bedtime story',openBedtimeStory],['📮','Santa’s postcards',openPostcards],['⏰','Christmas wake-up',setWake]]],
+  ['🛷','Christmas Eve tracker',[['🛷','Sleigh dashboard',openSleighDash],['📻','Sleigh radio',openRadio],['📸','Santa cam photo',openSantaCamPhoto],['🌍','Countries visited',openCountries],['🦌','Reindeer team',openReindeerTeam],['🦌','Reindeer roll call',openReindeer]]],
+  ['🎮','Games',[['🦌','Reindeer games',openReindeerGame],['🎁','Wrap presents',openWrapGame],['❄️','Snowball fight',openSnowball],['🪟','Spot Santa',openWindowGame],['🧝','Find today’s elf',()=>{ closeModal(); toast('🧝 Look closely around your screen — today’s elf is hiding somewhere!'); }]]],
+  ['🎨','Make & create',[['❄️','Snowflake maker',openSnowflake],['🧶','Ugly sweater',openSweater],['🏠','Gingerbread house',openGingerbread],['🎄','Decorate a tree',openTree],['🧝','Elf maker',openElfMaker],['📸','Photo booth',openBooth],['💡','Town lights',openTownLights]]],
+  ['🎁','Gifts & family',[['🎁','Wish list',openWishList],['🎅','Secret Santa',openSecretSanta],['📅','Advent calendar',()=>openAdvent()],['🎁','Unwrap your presents',openPresents]]],
+  ['🌍','Around the world',[['✨','Holiday lights tour',openLightsTour],['🎆','New Year’s midnight wave',openMidnightWave]]] ];
+  if (typeof hanukkahNight==='function' && hanukkahNight(now)) H[2][2].push(['🕎','Dreidel',openDreidel]);
+  return H; }
+function openXmHub(cat){ const H=xmHub();
+  if (cat==null){ showModal(`<h3>🎄 Christmas activities</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${H.map((c,i)=>`<button class="btn" data-xmc="${i}" style="padding:14px 8px;text-align:center;white-space:normal;min-width:0"><div style="font-size:28px">${c[0]}</div><b>${c[1]}</b><br><small class="mut">${c[2].length} things</small></button>`).join('')}</div>`);
+    document.querySelectorAll('[data-xmc]').forEach(b=>b.onclick=()=>openXmHub(+b.dataset.xmc)); return; }
+  const c=H[cat]; showModal(`<h3>${c[0]} ${c[1]}</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${c[2].map((a,i)=>`<button class="btn" data-xma="${i}" style="text-align:left;padding:10px;white-space:normal;min-width:0;line-height:1.25"><span style="font-size:20px">${a[0]}</span> ${a[1]}</button>`).join('')}</div>`);
+  document.querySelectorAll('[data-xma]').forEach(b=>b.onclick=()=>{ try{ c[2][+b.dataset.xma][2](); }catch(e){ toast('Couldn’t open that one'); } }); }
+// holiday box in December: news only — activity link lines fold into one link
+var _ss24=stripSplit; stripSplit=function(ex){ if (theme!=='christmas') return _ss24(ex);
+  const parts=(ex.match(/<small[\s\S]*?<\/small>/g)||[]).filter(x=>{ const links=(x.match(/<a /g)||[]).length; return !(links>=2 && !/LIVE|ytBtn|liveDot|evPin/.test(x)) && !/id="(wlGo|sfGo|tlGo|r18Story|sgGo|drGo|pbGo|lightsGo|elfGo|sbGo|treeGo|ssGo2|nnGo|swtGo|gbGo)"/.test(x); });
+  return _ss24(parts.join(''))+`<small class="hsMore">🎄 <a href="#" id="r24Hub">All Christmas activities</a>${npSeason(simNow())?' · 🎅 <a href="#" id="r24Np">North Pole live</a>':''}</small>`; };
+document.addEventListener('click',e=>{ const a=e.target.closest('a,button'); if (!a) return; const map={r24Hub:()=>openXmHub(),r24Np:openNorthPoleLive}; if (map[a.id]){ e.preventDefault(); map[a.id](); } });
+var _os24=openSettings; openSettings=function(){ _os24(); const b=$('xBody'); if (!b) return; const H=xmHub();
+  b.insertAdjacentHTML('beforeend',`<div class="setRow" style="display:block"><b>🎄 Christmas activities</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${H.map((c,i)=>`<button class="btn mini" data-sxc="${i}">${c[0]} ${c[1]}</button>`).join('')}</div></div>`);
+  b.querySelectorAll('[data-sxc]').forEach(x=>x.onclick=()=>openXmHub(+x.dataset.sxc)); };
+var _om24=openMore; openMore=function(){ _om24(); const grid=document.querySelector('#xBody .moreGrid'); if (!grid || theme!=='christmas') return; const b=document.createElement('button'); b.className='moreItem'; b.innerHTML='<span class="mi">🎄</span><b>All Christmas</b><small>By category</small>'; b.onclick=()=>openXmHub(); grid.prepend(b); };
+if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {openXmHub});
+
 var _zAxis=new THREE.Vector3(0,0,1); EXTRAS_READY=true;
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) window.__x={ISS,issNextPass,issAt,sunAt,sunState,get current(){return current;},GAME,LAYERS,SET,layerNote,noteFor};
 frame();
