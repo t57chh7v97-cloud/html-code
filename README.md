@@ -432,3 +432,7 @@ d3 from public CDNs.
 ### Round 25
 - 📬 Letter progress (reindeer mail → elves got it → Dec 20 note from Santa → reply on Christmas Eve), 🗓️ Santa's Village calendar (a new thing unlocks each day), 🧑‍💻 code the sleigh, 🥁 elf band, 🐧 penguin slide, 🎨 Santa's canvas coloring, 🗺️ where in the world is Santa? (live on Christmas Eve), 🌐 "Merry Christmas" in the language of each stop, 🚀 speed vs a rocket + next-stop weather in the sleigh dashboard
 - Cookies/milk/carrots math: 2–3 cookies, 1 glass of milk, 2–3 carrots per house · the pin shrinks as you zoom in
+
+### Round 26
+- 🔔 Santa alerts (real iPhone notifications via Capacitor Local Notifications: takeoff, 1 hour away, 10 minutes away, arrival, Christmas morning), 🎥 ride along, 🏁 Santa's trip home + totals, 🎄 Christmas recap card, ☀️ daylight & solstice card, 🎆 fireworks over each big city on the globe as midnight reaches it, 🌙 night mode, 🏆 holiday trophy case, 🔍 search box at the top of More
+- Santa's counters: 1–3 cookies, 1 glass of milk, 1–2 carrots per house (all a bit below the presents)
