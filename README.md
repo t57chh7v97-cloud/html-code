@@ -436,3 +436,6 @@ d3 from public CDNs.
 ### Round 26
 - 🔔 Santa alerts (real iPhone notifications via Capacitor Local Notifications: takeoff, 1 hour away, 10 minutes away, arrival, Christmas morning), 🎥 ride along, 🏁 Santa's trip home + totals, 🎄 Christmas recap card, ☀️ daylight & solstice card, 🎆 fireworks over each big city on the globe as midnight reaches it, 🌙 night mode, 🏆 holiday trophy case, 🔍 search box at the top of More
 - Santa's counters: 1–3 cookies, 1 glass of milk, 1–2 carrots per house (all a bit below the presents)
+
+### Share page
+- `globe/share.html` — a page to send to friends: what the globe does, a Santa takeoff countdown, how to add it to the home screen, and a QR code. Put a YouTube channel link in `YOUTUBE_URL` at the bottom of the file to show a "Watch on YouTube" box.

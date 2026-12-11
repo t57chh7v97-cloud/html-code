@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Where &amp; When — Live Globe</title>
+<meta name="description" content="A live 3D globe: the time and weather anywhere, holidays around the world, parades, and a Santa tracker on Christmas Eve. Free, right in your browser.">
+<meta property="og:title" content="Where & When — Live Globe">
+<meta property="og:description" content="Spin a live 3D Earth: time, weather, holidays, parades — and track Santa on Christmas Eve. Free in your browser.">
+<meta property="og:image" content="https://t57chh7v97-cloud.github.io/html-code/globe/share/2-santa.jpg">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="share/icon.png">
+<link rel="apple-touch-icon" href="share/icon.png">
+<style>
+  :root{--bg:#070b18;--card:#111831;--line:#26305a;--text:#eef2ff;--sub:#a7b0d6;--gold:#ffc861;--red:#ff5d5d;--green:#3ddc84}
+  *{box-sizing:border-box} html,body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#1a2a5e 0%,var(--bg) 60%);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:980px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px 60px}
+  .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center;margin-top:10px}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px} .brand img{width:54px;height:54px;border-radius:13px;box-shadow:0 6px 20px rgba(0,0,0,.4)} .brand b{font-size:18px;letter-spacing:.2px}
+  h1{font-size:clamp(34px,6vw,56px);line-height:1.05;margin:0 0 14px;letter-spacing:-.5px} h1 span{color:var(--gold)}
+  .lede{color:var(--sub);font-size:18px;margin:0 0 22px;max-width:520px}
+  .cta{display:flex;gap:10px;flex-wrap:wrap} .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 20px;border-radius:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--text);background:#151d3b;cursor:pointer;font-size:16px}
+  .btn.primary{background:linear-gradient(135deg,#ffd27a,#f0a93b);color:#2a1700;border:0;box-shadow:0 8px 24px rgba(240,169,59,.35)}
+  .phone{position:relative;justify-self:center;width:min(300px,78vw);aspect-ratio:9/19.5;border-radius:42px;padding:10px;background:#0c0f1c;border:2px solid #2a3360;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  .phone img{width:100%;height:100%;object-fit:cover;border-radius:33px;display:block;transition:opacity .6s} .phone .dots{position:absolute;left:0;right:0;bottom:-26px;display:flex;justify-content:center;gap:6px} .phone .dots i{width:7px;height:7px;border-radius:50%;background:#39427a} .phone .dots i.on{background:var(--gold)}
+  .santa{margin:46px 0 0;padding:22px;border-radius:20px;background:linear-gradient(135deg,#5a0f1a,#173a2a);border:1px solid #7a2a30;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .santa .e{font-size:54px} .santa h2{margin:0 0 4px;font-size:24px} .santa p{margin:0;color:#f3dede} .santa .cd{font:700 22px ui-monospace,Menlo,monospace;color:var(--gold);margin-top:6px}
+  h2.sec{font-size:26px;margin:48px 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px} .f{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px} .f .i{font-size:28px} .f b{display:block;margin:6px 0 2px} .f span{color:var(--sub);font-size:14.5px}
+  .how{display:grid;grid-template-columns:1fr 1fr;gap:12px} .how .f ol{margin:8px 0 0;padding-left:20px;color:var(--sub);font-size:14.5px}
+  .qr{display:flex;gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px} .qr img{width:120px;height:120px;background:#fff;border-radius:10px;padding:6px}
+  .yt{display:none} .yt.on{display:flex}
+  footer{margin-top:50px;color:var(--sub);font-size:13.5px;text-align:center} footer a{color:var(--sub)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c2550;border:1px solid var(--line);padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none}
+  .toast.show{opacity:1}
+  @media (max-width:760px){ .hero{grid-template-columns:1fr} .phone{margin-top:10px} .grid{grid-template-columns:1fr 1fr} .how{grid-template-columns:1fr} }
+  @media (max-width:430px){ .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div>
+      <div class="brand"><img src="share/icon.png" alt=""><b>Where &amp; When</b></div>
+      <h1>The whole world, <span>live</span>, in your hand.</h1>
+      <p class="lede">Spin a 3D Earth that shows the real time, weather, day and night everywhere — plus holidays, parades and games all year. And on Christmas Eve, track Santa’s sleigh live. 🎅</p>
+      <div class="cta">
+        <a class="btn primary" href="./">🌍 Open the globe — free</a>
+        <button class="btn" id="shareBtn">📤 Share with a friend</button>
+      </div>
+    </div>
+    <div class="phone" aria-label="Screenshots">
+      <img id="shot" src="share/1-globe.jpg" alt="Where & When on an iPhone">
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <section class="santa">
+    <div class="e">🎅</div>
+    <div style="flex:1;min-width:220px">
+      <h2>Track Santa on Christmas Eve</h2>
+      <p>Follow the sleigh from the North Pole to 420+ stops, get a buzz when he’s near your town, and get a reply to your letter.</p>
+      <div class="cd" id="cd"></div>
+    </div>
+  </section>
+
+  <section class="qr yt" id="ytBox">
+    <div style="font-size:46px">▶️</div>
+    <div style="flex:1"><b>Watch the Santa tracker livestream</b><br><span style="color:var(--sub)">Live on YouTube every Christmas Eve.</span></div>
+    <a class="btn" id="ytLink" href="#" target="_blank" rel="noopener">Watch on YouTube</a>
+  </section>
+
+  <h2 class="sec">Something for every day of the year</h2>
+  <div class="grid">
+    <div class="f"><div class="i">🕰️</div><b>Time anywhere</b><span>Tap any town, village or city to see its exact time, sunrise and weather.</span></div>
+    <div class="f"><div class="i">🎉</div><b>Holidays worldwide</b><span>The globe dresses up for Halloween, Thanksgiving, Diwali, Lunar New Year and more.</span></div>
+    <div class="f"><div class="i">🎈</div><b>Parades &amp; events</b><span>Balloons over New York, parade bingo, fireworks as midnight sweeps the world.</span></div>
+    <div class="f"><div class="i">🎮</div><b>Games</b><span>Turkey hunts, elf hide-and-seek, reindeer games, a time-zone challenge and lots more.</span></div>
+    <div class="f"><div class="i">🚗</div><b>Holiday travel</b><span>Best time to leave, weather along your route and “are we there yet?” progress.</span></div>
+    <div class="f"><div class="i">🌐</div><b>8 languages</b><span>English, Español, Français, Deutsch, Português, Italiano, 中文 and 日本語.</span></div>
+  </div>
+
+  <h2 class="sec">Put it on your home screen</h2>
+  <div class="how">
+    <div class="f"><b>📱 iPhone or iPad</b><ol><li>Open the globe in <b>Safari</b></li><li>Tap the <b>Share</b> button (square with an arrow)</li><li>Tap <b>Add to Home Screen</b></li></ol></div>
+    <div class="f"><b>🤖 Android</b><ol><li>Open the globe in <b>Chrome</b></li><li>Tap the <b>⋮</b> menu</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b></li></ol></div>
+  </div>
+  <div class="qr"><img src="share/qr.svg" alt="QR code for the globe"><div><b>Scan to open on your phone</b><br><span style="color:var(--sub)">Point your camera at the code — it opens the globe right away.</span></div></div>
+
+  <footer>Made by Liam DuQuesnay · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a><br>Free to use. No account needed.</footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+  // YouTube channel: put the channel link here to show the "Watch on YouTube" box
+  const YOUTUBE_URL = '';
+  if (YOUTUBE_URL){ document.getElementById('ytBox').classList.add('on'); document.getElementById('ytLink').href = YOUTUBE_URL; }
+
+  // rotating screenshots
+  const shots=['1-globe','2-santa','3-parades','4-halloween','5-newyear'], img=document.getElementById('shot'), dots=document.getElementById('dots'); let k=0;
+  dots.innerHTML=shots.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
+  setInterval(()=>{ k=(k+1)%shots.length; img.style.opacity=0; setTimeout(()=>{ img.src=`share/${shots[k]}.jpg`; img.style.opacity=1; [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===k)); },300); },3200);
+
+  // countdown to Santa's takeoff (Dec 24, 10:00 UTC)
+  function tick(){ const now=new Date(), y=now.getUTCMonth()===11&&now.getUTCDate()>=26?now.getUTCFullYear()+1:now.getUTCFullYear(), t=Date.UTC(y,11,24,10), end=Date.UTC(y,11,25,11), el=document.getElementById('cd');
+    if (now>=t && now<end){ el.textContent='🔴 Santa is flying right now — open the globe!'; return; }
+    const ms=t-now, d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3); el.textContent=`🛷 Takeoff in ${d}d ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; }
+  tick(); setInterval(tick,1000);
+
+  // share
+  const toast=t=>{ const e=document.getElementById('toast'); e.textContent=t; e.classList.add('show'); setTimeout(()=>e.classList.remove('show'),2200); };
+  document.getElementById('shareBtn').onclick=async()=>{ const data={title:'Where & When — Live Globe',text:'Spin a live 3D Earth and track Santa on Christmas Eve 🎅🌍',url:location.href};
+    if (navigator.share){ try{ await navigator.share(data); }catch(e){} } else { try{ await navigator.clipboard.writeText(data.url); toast('📋 Link copied!'); }catch(e){ toast(data.url); } } };
+</script>
+</body>
+</html>
