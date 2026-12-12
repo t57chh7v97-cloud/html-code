@@ -7413,6 +7413,114 @@ _XG0.push('🎿 A day of sledding with friends','⛸️ Ice skating at the rink'
 var _lt27b=layersTick; layersTick=function(now,M){ _lt27b(now,M); p27PetTick(); p27AuroraTick(); p27LightsTick(); };
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {openFinale,p27YearPresents,ownsPresent,xmasMoreItems,p27OpenPet,p27TogglePresentFx,p27LaunchFireworks});
 
+/* =========================================================
+   ROUND 28 — 🧝 elf on the globe · 😇 nice meter · 🍪 cookie swap · 📻 North Pole radio news · 🎄 light up the world · 🌍 Christmas around the world
+   ========================================================= */
+// ---------- Christmas around the world (also used by the elf hunt)
+var R28_TRAD=[
+ ['USA','🇺🇸',39,-98,'Kids hang stockings and leave cookies and milk out for Santa.'],
+ ['Canada','🇨🇦',56,-106,'Santa has his own postal code here: H0H 0H0 — and letters sent to it get answered!'],
+ ['Mexico','🇲🇽',23,-102,'Las Posadas lasts 9 nights, from December 16 to 24, with parades, songs and piñatas.'],
+ ['United Kingdom','🇬🇧',54,-2,'Families pull Christmas crackers and wear paper crowns, and leave mince pies for Father Christmas.'],
+ ['Ireland','🇮🇪',53,-8,'People put a candle in the window on Christmas Eve to welcome travelers.'],
+ ['France','🇫🇷',46.5,2.5,'Père Noël brings presents, and a log-shaped cake called a bûche de Noël is dessert.'],
+ ['Germany','🇩🇪',51,10,'Christmas markets fill the towns, and kids put out shoes on December 6 for St. Nicholas.'],
+ ['Netherlands','🇳🇱',52.2,5.3,'Sinterklaas comes on December 5 — kids leave carrots in their shoes for his horse.'],
+ ['Sweden','🇸🇪',62,15,'On St. Lucia Day, December 13, girls wear crowns of candles and sing.'],
+ ['Norway','🇳🇴',61,9,'An old legend says to hide all the brooms on Christmas Eve so witches can’t fly off with them!'],
+ ['Iceland','🇮🇸',65,-18,'13 Yule Lads visit on the 13 nights before Christmas, leaving treats in kids’ shoes on the windowsill.'],
+ ['Finland','🇫🇮',64,26,'Santa’s official village is in Rovaniemi, right on the Arctic Circle.'],
+ ['Poland','🇵🇱',52,19,'Christmas Eve dinner starts when the first star appears in the sky, and an extra seat is set for a surprise guest.'],
+ ['Italy','🇮🇹',42.8,12.5,'La Befana, a kind old witch, brings gifts on the night of January 5.'],
+ ['Spain','🇪🇸',40.2,-3.7,'The Three Kings bring presents on January 6, with a ring-shaped cake called roscón.'],
+ ['Ukraine','🇺🇦',49,32,'Some trees are decorated with spiderweb ornaments, from a legend about a spider who decorated a poor family’s tree.'],
+ ['Russia','🇷🇺',58,40,'Ded Moroz (Grandfather Frost) and his granddaughter Snegurochka bring presents at New Year.'],
+ ['Ethiopia','🇪🇹',9,39.5,'Christmas, called Genna, is celebrated on January 7.'],
+ ['India','🇮🇳',22,79,'Some families decorate banana or mango trees instead of pine trees.'],
+ ['Philippines','🇵🇭',12.5,122,'The Christmas season starts in September! Homes hang glowing star lanterns called parols.'],
+ ['Japan','🇯🇵',36.5,138.5,'A strawberry shortcake is the classic Christmas cake, and lots of families eat fried chicken.'],
+ ['Australia','🇦🇺',-25,134,'Christmas is in summer, so lots of families go to the beach or have a barbecue.'],
+ ['Venezuela','🇻🇪',7,-66,'In Caracas, people roller-skate to early morning church services in the days before Christmas.']];
+function r28Fly(t){ closeModal(); if (mode!=='globe') setMode('globe'); flyToLL(t[2],t[3],1.9); }
+function openAroundWorld(){ const live=typeof santa!=='undefined'&&santa.on, c=live?_cntry(ROUTE[Math.max(0,santa.idx)]):'', sorted=R28_TRAD.slice().sort((a,b)=>(b[0]===c)-(a[0]===c));
+  showModal(`<h3>🌍 Christmas around the world</h3>${live&&R28_TRAD.some(t=>t[0]===c)?`<div class="advMsg">🎅 Santa is in <b>${esc(c)}</b> right now — here’s how they celebrate!</div>`:''}<input id="awQ" placeholder="Search a country…" style="margin-bottom:6px"><div id="awL"></div>`);
+  const draw=q=>{ $('awL').innerHTML=sorted.filter(t=>!q||t[0].toLowerCase().includes(q)).map((t,i)=>`<div class="advMsg" style="${t[0]===c?'border:1px solid #ffd36b':''}"><b>${t[1]} ${t[0]}</b><br>${t[4]}<br><a href="#" data-aw="${R28_TRAD.indexOf(t)}">📍 See it on the globe</a></div>`).join('')||'<p class="mut">No match.</p>'; document.querySelectorAll('[data-aw]').forEach(a=>a.onclick=e=>{ e.preventDefault(); r28Fly(R28_TRAD[+a.dataset.aw]); }); };
+  draw(''); $('awQ').oninput=e=>draw(e.target.value.trim().toLowerCase()); }
+
+// ---------- 🧝 elf on the globe: each day Dec 1–24 an elf hides in a country — read the clue and find him
+var R28_ELF={pts:null,key:''};
+function r28ElfDay(now){ const lp=localParts(now,current); if (lp.month!==11||lp.day>24) return null; let r=lp.year*31+lp.day*7; const pick=n=>{ r=(r*9301+49297)%233280; return Math.floor(r/233280*n); };
+  const t=R28_TRAD[pick(R28_TRAD.length)], opts=[t]; while (opts.length<4){ const o=R28_TRAD[pick(R28_TRAD.length)]; if (!opts.includes(o)) opts.push(o); } opts.sort(()=>pick(2)-.5); return {y:lp.year,d:lp.day,t,opts}; }
+function openElfGlobe(){ const D=r28ElfDay(simNow()); if (!D){ showModal(`<h3>🧝 Elf on the globe</h3><p>Every day from December 1 to 24, an elf hides in a different country. Come back in December to find him!</p>`); return; }
+  const F=store.get('elfGlobe',{}), got=(F[D.y]||[]).includes(D.d), clue=D.t[4].replace(new RegExp(D.t[0],'g'),'this country');
+  showModal(`<h3>🧝 Elf on the globe <small class="mut">Dec ${D.d}</small></h3>${got?`<div class="advMsg">🎉 You found today’s elf in <b>${D.t[1]} ${D.t[0]}</b>! Come back tomorrow for a new hiding spot.</div><button class="btn primary" id="egSee">📍 Visit him</button>`:`<p>🧝 “I’m hiding somewhere I can see this:”</p><div class="advMsg" style="font-style:italic">${esc(clue)}</div><p>Where am I?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${D.opts.map((o,i)=>`<button class="btn" data-eg="${i}">${o[1]} ${o[0]}</button>`).join('')}</div>`}<p class="mut" style="margin-top:8px">Elves found this December: <b>${(F[D.y]||[]).length}</b>/24</p>`);
+  if ($('egSee')) $('egSee').onclick=()=>r28Fly(D.t);
+  document.querySelectorAll('[data-eg]').forEach(b=>b.onclick=()=>{ const o=D.opts[+b.dataset.eg]; if (o!==D.t){ b.disabled=true; b.textContent='❌ Not here!'; try{ sfx('buzz'); }catch(e){} return; } F[D.y]=[...(F[D.y]||[]),D.d]; store.set('elfGlobe',F); try{ sfx('ding'); fx.celebrate(2500); }catch(e){} r28Nice('elfGlobe'); r28Fly(D.t); toast(`🧝 You found him in ${D.t[0]}! Zoom in to wave hi.`); }); }
+function r28ElfTick(now){ const D=theme==='christmas'&&current&&mode==='globe'?r28ElfDay(now):null, F=D?store.get('elfGlobe',{})[D.y]||[]:[], on=D&&F.includes(D.d); if (!on){ if (R28_ELF.pts) R28_ELF.pts.visible=false; return; }
+  const k=D.y+'-'+D.d; if (R28_ELF.key!==k){ R28_ELF.key=k; if (R28_ELF.pts){ G.frame.remove(R28_ELF.pts); R28_ELF.pts.geometry.dispose(); } const v=llToEcef(D.t[2],D.t[3]).multiplyScalar(1.012), g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([v.x,v.y,v.z]),3));
+    R28_ELF.pts=new THREE.Points(g,new THREE.PointsMaterial({size:34,sizeAttenuation:false,map:emojiTex('🧝','#3cb371'),transparent:true,depthWrite:false})); R28_ELF.pts.frustumCulled=false; R28_ELF.pts.renderOrder=7; G.frame.add(R28_ELF.pts); } R28_ELF.pts.visible=true; }
+
+// ---------- 😇 naughty-or-nice meter: do 3 Christmas activities a day to fill it by Christmas Eve
+function r28DayKey(){ const lp=localParts(simNow(),current); return lp.month===11&&lp.day<=24?lp.year+'-'+lp.day:null; }
+function r28Nice(what){ if (!current||theme!=='christmas') return; const k=r28DayKey(); if (!k||!what) return; const N=store.get('niceDays',{}), a=N[k]||[]; if (a.includes(what)) return; const before=a.length; N[k]=[...a,what].slice(0,12); store.set('niceDays',N); if (before===2) toast('😇 Nice day! Santa’s nice meter went up.'); }
+function r28NiceMeter(){ const lp=localParts(simNow(),current), y=lp.year, N=store.get('niceDays',{}), last=lp.month===11?Math.min(lp.day,24):(lp.month===0?24:0); let nice=0, days=[]; for (let d=1;d<=24;d++){ const n=(N[y+'-'+d]||[]).length; days.push(n); if (n>=3) nice++; } return {y,nice,days,today:lp.month===11&&lp.day<=24?lp.day:0,pct:Math.round(nice/24*100)}; }
+function openNiceMeter(){ const M=r28NiceMeter(), t=M.today?M.days[M.today-1]:0, lvl=M.pct>=80?'😇 Super nice!':M.pct>=50?'🙂 Very nice':M.pct>=20?'🌟 Getting nicer':'🎄 Just getting started';
+  showModal(`<h3>😇 Santa’s nice meter</h3><div style="height:26px;border-radius:13px;background:rgba(255,255,255,.12);overflow:hidden"><div style="height:100%;width:${Math.max(3,M.pct)}%;background:linear-gradient(90deg,#3cb371,#ffd36b);transition:width .6s"></div></div><p style="text-align:center;font-size:20px;font-weight:700;margin:8px 0">${lvl} · ${M.nice}/24 nice days</p>
+   ${M.today?`<div class="advMsg">Today: <b>${Math.min(3,t)}/3</b> Christmas activities ${t>=3?'— ✅ today counts as a nice day!':'— do '+(3-t)+' more to make today a nice day.'}</div>`:''}
+   <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:8px">${M.days.map((n,i)=>`<div style="text-align:center;padding:4px 0;border-radius:6px;background:${n>=3?'rgba(60,179,113,.35)':'rgba(255,255,255,.06)'};${i+1===M.today?'outline:2px solid #ffd36b':''}"><small>${i+1}</small><br>${n>=3?'😇':i+1<=M.today?'·':''}</div>`).join('')}</div>
+   <p class="mut">Any Christmas activity counts — games, making things, the advent calendar, finding the elf… Santa checks the meter on Christmas Eve! 🎅</p><button class="btn primary" id="nmGo">🎄 Pick an activity</button>`);
+  $('nmGo').onclick=()=>openXmHub(); }
+var _sm28=showModal; showModal=function(html){ _sm28(html); try{ const m=/<h3>([\s\S]*?)<\/h3>/.exec(html); if (m && theme==='christmas' && !/data-xm[ac]=/.test(html)){ const t=m[1].replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().slice(0,30); if (!/nice meter|Christmas activities|More|Settings/i.test(t)) r28Nice(t); } }catch(e){} };
+
+// ---------- 🍪 cookie swap: pick what you’ll leave for Santa, and see what kids around the world leave
+var R28_TREATS=[['🍪','Chocolate chip cookies','USA'],['🥛','Milk and sugar cookies','USA'],['🥧','Mince pies','United Kingdom'],['🥕','Carrots in your shoes (for Sinterklaas’ horse)','Netherlands'],['🍚','Rice porridge for the tomte','Sweden'],['🍮','Rice pudding for the nisse','Denmark'],['🍞','Pan de Pascua (Christmas bread)','Chile'],['🍰','Strawberry shortcake','Japan'],['🫓','Pierniki (gingerbread)','Poland'],['🍊','Clementines','Italy'],['🧁','Cupcakes','Canada'],['🍫','Hot chocolate','France']];
+function openCookieSwap(){ const y=yearOf(simNow()), C=store.get('cookieSwap',{}), mine=C[y];
+  showModal(`<h3>🍪 Cookie swap</h3><p class="mut">What will you leave out for Santa this year? See what kids leave around the world!</p>${R28_TREATS.map((t,i)=>`<div class="gBoardR" style="padding:6px 4px;border-radius:8px;${mine===i?'background:rgba(255,211,107,.18)':''}"><span style="font-size:22px">${t[0]}</span><span style="flex:1;margin-left:8px">${t[1]}<br><small class="mut">${esc(t[2])}</small></span><button class="btn mini ${mine===i?'':'primary'}" data-cs="${i}">${mine===i?'✓ Mine':'Leave this'}</button></div>`).join('')}
+   ${mine!=null?`<div class="advMsg" style="margin-top:8px">🎅 Santa’s note: “${R28_TREATS[mine][0]} ${esc(R28_TREATS[mine][1])}? My favorite! Thank you!”</div>`:''}`);
+  document.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{ C[y]=+b.dataset.cs; store.set('cookieSwap',C); try{ sfx('pop'); }catch(e){} openCookieSwap(); }); }
+
+// ---------- 📻 North Pole radio: before takeoff the sleigh radio plays elf news, a new bulletin every day
+var R28_NEWS=['The elves turned the workshop lights on — toy season has officially started!','Mrs. Claus baked her first batch of gingerbread. The elves ate half of it.','Rudolph’s nose passed its brightness check. Still the brightest in the stable!','The letter sorting room is overflowing — the elves added 3 more mail chutes.','The reindeer did practice laps around the North Pole. Dasher won again.','St. Nicholas Day! Santa says hi to all the kids who left their shoes out.','The paint shop ran out of red paint. Too many toy fire trucks this year!','A snowstorm hit the village. The elves built 47 snowmen during lunch.','The toy testing team tried out every new video game. Very important work.','Santa tried on his suit. Mrs. Claus says it still fits — just barely!','The elves finished wrapping the first billion presents.','The sleigh got a fresh coat of polish and new silver bells.','St. Lucia Day — the elves made a crown of candles for Mrs. Claus.','Santa checked the Nice List. Then he checked it twice.','The reindeer had extra carrots for dinner. Flight practice is hungry work!','The weather elves started watching the skies for Christmas Eve.','The workshop is running all night now. Elves take turns napping in stockings.','Comet and Cupid practiced landing on tiny rooftops.','The magic dust delivery arrived. It keeps the sleigh flying all night!','Santa read letters from kids all over the world. His favorite part of the year!','The longest night of the year — perfect practice for Christmas Eve.','The elves started loading the sleigh. It’s a really big bag.','Last-minute checks! The reindeer did test flights around the village.','TODAY’S THE DAY! Santa takes off tonight — get ready to track him!'];
+var _or28=openRadio; openRadio=function(){ if (typeof santa!=='undefined' && santa.on) return _or28(); const lp=localParts(simNow(),current);
+  if (lp.month!==11||lp.day>24){ showModal(`<h3>📻 North Pole radio</h3><p class="mut">North Pole news is on the air every day from December 1, and the sleigh radio goes live when Santa takes off on Christmas Eve.</p>`); return; }
+  const list=R28_NEWS.slice(0,lp.day).map((n,i)=>[i+1,n]).reverse();
+  showModal(`<h3>📻 North Pole radio <small style="color:#ff6b6b">● ON AIR</small></h3><p class="mut">Elf news from the North Pole — a new bulletin every day. The sleigh radio goes live on Christmas Eve!</p><div style="max-height:52vh;overflow:auto">${list.map(([d,n],i)=>`<div class="advMsg" style="${i?'opacity:.75':'border:1px solid #ffd36b'}"><small class="mut">📻 December ${d}${i?'':' · TODAY'}</small><br>${esc(n)}</div>`).join('')}</div>`); try{ sfx('ding'); }catch(e){} };
+
+// ---------- 🎄 light up the world: everyone who opens the app turns on a light on the globe (brighter on Christmas Eve)
+var R28_LW={pts:null,key:'',list:[]};
+async function r28LoadLights(){ const y=yr(), mine=store.get('worldLight',{})[y]; let L=[]; const b=await boardDb(); if (b){ try{ const s=await b.db.collection('lights').where('y','==',y).limit(800).get(); L=s.docs.map(d=>d.data()).filter(d=>d.lat!=null); }catch(e){} }
+  if (mine && !L.some(d=>Math.abs(d.lat-mine.lat)<.01&&Math.abs(d.lon-mine.lon)<.01)) L.push(mine); R28_LW.list=L; R28_LW.key=''; return L; }
+function r28LightsTick(now){ const on=mode==='globe'&&theme==='christmas'&&store.get('worldLightsShow',true)&&R28_LW.list.length; if (!on){ if (R28_LW.pts) R28_LW.pts.visible=false; return; }
+  const k=R28_LW.list.length+''; if (R28_LW.key!==k){ R28_LW.key=k; if (R28_LW.pts){ G.frame.remove(R28_LW.pts); R28_LW.pts.geometry.dispose(); } const pos=new Float32Array(R28_LW.list.length*3); R28_LW.list.forEach((s,i)=>{ const v=llToEcef(s.lat,s.lon).multiplyScalar(1.004); pos.set([v.x,v.y,v.z],i*3); });
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); R28_LW.pts=new THREE.Points(g,new THREE.PointsMaterial({size:14,sizeAttenuation:false,map:p27Glow(),color:0xffd36b,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); R28_LW.pts.frustumCulled=false; R28_LW.pts.renderOrder=5; G.frame.add(R28_LW.pts); }
+  const lp=localParts(now,current), eve=lp.month===11&&lp.day>=24; R28_LW.pts.visible=true; R28_LW.pts.material.size=(eve?24:14)+3*Math.sin(performance.now()/700); }
+async function openWorldLights(){ const y=yr(), W=store.get('worldLight',{}), mine=W[y], L=await r28LoadLights(), b=await boardDb();
+  showModal(`<h3>🎄 Light up the world</h3><p class="mut">Turn on a light over your town. ${b?'Everyone using this page adds a light too — ':''}On Christmas Eve, all the lights glow extra bright to help Santa find his way!</p>
+   <p style="text-align:center;font-size:22px;font-weight:800">💡 ${L.length.toLocaleString('en-US')} light${L.length===1?'':'s'} on the globe</p>
+   ${mine?`<div class="advMsg">💡 Your light is on over ${esc(mine.town||'your town')}!</div>`:`<button class="btn primary" id="wlGo" style="display:block;margin:0 auto">💡 Turn on my light</button>`}
+   <label class="mopt" style="margin-top:10px"><input type="checkbox" id="wlShow" ${store.get('worldLightsShow',true)?'checked':''}><span>Show the lights on the globe</span></label>`);
+  $('wlShow').onchange=e=>store.set('worldLightsShow',e.target.checked);
+  if ($('wlGo')) $('wlGo').onclick=async()=>{ if (!current) return; const s={y,lat:Math.round(current.lat*10)/10,lon:Math.round(current.lon*10)/10,town:shortName(current),at:Date.now()}; W[y]=s; store.set('worldLight',W); if (b){ try{ await b.db.collection('lights').doc(b.id).set({y,lat:s.lat,lon:s.lon,at:s.at}); }catch(e){} }
+    await r28LoadLights(); try{ sfx('ding'); fx.burst(innerWidth/2,innerHeight/2,true); }catch(e){} closeModal(); if (mode!=='globe') setMode('globe'); flyToLL(current.lat,current.lon,2.2); toast('💡 Your light is on! Look for it glowing on the globe.'); }; }
+
+// ---------- 2028’s present: a snowman buddy (town lights already exist, so that present was swapped)
+(function(){ const p=PRESENTS.find(x=>x.id==='lights'); if (p){ p.id='snowman'; p.icon='⛄'; p.name='Snowman Buddy'; p.desc='A snowman stands next to your town on the globe all winter — give him a name!'; p.open=()=>r28OpenSnowman(); } P27_PRESENT_YEARS[2028]=['snowman','trail']; })();
+var R28_SM={pts:null,key:''};
+function r28OpenSnowman(){ const S=store.get('snowman',{name:''}); showModal(`<h3>⛄ ${S.name?esc(S.name):'Your snowman buddy'}</h3><div style="font-size:72px;text-align:center">⛄</div>${S.name?'':`<input id="smN" maxlength="18" placeholder="Name your snowman"><button class="btn primary" id="smSave">Name him</button>`}<button class="btn" id="smSee" style="margin-top:6px">📍 See him on the globe</button>`);
+  if ($('smSave')) $('smSave').onclick=()=>{ const n=$('smN').value.trim(); if (!n) return; S.name=n; store.set('snowman',S); r28OpenSnowman(); }; $('smSee').onclick=()=>{ closeModal(); if (mode!=='globe') setMode('globe'); if (current) flyToLL(current.lat,current.lon,1.25); }; }
+function r28SnowmanTick(){ const on=mode==='globe'&&theme==='christmas'&&ownsPresent('snowman')&&current; if (!on){ if (R28_SM.pts) R28_SM.pts.visible=false; return; }
+  const k=current.lat.toFixed(2)+current.lon.toFixed(2); if (R28_SM.key!==k){ R28_SM.key=k; if (R28_SM.pts){ G.frame.remove(R28_SM.pts); R28_SM.pts.geometry.dispose(); } const v=llToEcef(current.lat-.2,current.lon-.7).multiplyScalar(1.012), g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([v.x,v.y,v.z]),3));
+    R28_SM.pts=new THREE.Points(g,new THREE.PointsMaterial({size:34,sizeAttenuation:false,map:emojiTex('⛄','#e8f4ff'),transparent:true,depthWrite:false})); R28_SM.pts.frustumCulled=false; R28_SM.pts.renderOrder=7; G.frame.add(R28_SM.pts); } R28_SM.pts.visible=camG.position.length()<2.6; }
+var _xmi28=xmasMoreItems; xmasMoreItems=function(){ const out=_xmi28(); if (theme==='christmas' && ownsPresent('snowman')) out.push(['⛄',(store.get('snowman',{}).name||'Snowman buddy'),'Say hi',()=>r28OpenSnowman()]); return out; };
+
+// ---------- wiring
+var _lt28=layersTick; layersTick=function(now,M){ _lt28(now,M); r28ElfTick(now); r28LightsTick(now); r28SnowmanTick(); };
+var _xm28=xmHub; xmHub=function(){ const H=_xm28(); H[0][2].unshift(['😇','Santa’s nice meter',openNiceMeter]); H[0][2].push(['🍪','Cookie swap',openCookieSwap]); H[1][2].forEach(a=>{ if (a[1]==='Sleigh radio') a[1]='North Pole & sleigh radio'; }); H[2][2].unshift(['🧝','Elf on the globe',openElfGlobe]); H[5][2].unshift(['🌍','Christmas around the world',openAroundWorld],['🎄','Light up the world',openWorldLights]); return H; };
+var _ll28=layerLines; layerLines=function(now){ let s=_ll28(now); if (theme==='christmas' && current){ const D=r28ElfDay(now); if (D && !(store.get('elfGlobe',{})[D.y]||[]).includes(D.d)) s+=`<small>🧝 Today’s elf is hiding in a country — <a href="#" id="r28Elf">find him</a></small>`; } return s; };
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('#r28Elf'); if (a){ e.preventDefault(); openElfGlobe(); } });
+setTimeout(()=>{ if (theme==='christmas') r28LoadLights(); },4500);
+if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {openAroundWorld,openElfGlobe,openNiceMeter,openCookieSwap,openRadio,openWorldLights,r28OpenSnowman,xmHub});
+
 var _zAxis=new THREE.Vector3(0,0,1); EXTRAS_READY=true;
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) window.__x={ISS,issNextPass,issAt,sunAt,sunState,get current(){return current;},GAME,LAYERS,SET,layerNote,noteFor};
 frame();
