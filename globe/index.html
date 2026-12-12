@@ -7521,6 +7521,92 @@ document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closes
 setTimeout(()=>{ if (theme==='christmas') r28LoadLights(); },4500);
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {openAroundWorld,openElfGlobe,openNiceMeter,openCookieSwap,openRadio,openWorldLights,r28OpenSnowman,xmHub});
 
+/* =========================================================
+   ROUND 29 — Christmas Eve tracker: 📍 distance to you · 🗳️ guess the next stop · 🌦️ sleigh weather · 🧭 full route map · ⏱️ arrival time for any town · 🎯 presents in your state · 🔁 picture-in-picture
+   ========================================================= */
+var R29={};
+function r29Dist(){ if (!current||!santa.on) return null; return gcDist(santa.lat,santa.lon,current.lat,current.lon); }
+function r29Fmt(km){ return useUS()?`${Math.round(km*.6214).toLocaleString('en-US')} miles`:`${Math.round(km).toLocaleString('en-US')} km`; }
+function r29MyVisit(){ const y=santa.y||lpYear(simNow()); return current?santaVisitFor(current,y):null; }
+function r29Tm(t){ return new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:current&&current.tz||undefined}); }
+
+// ---------- 📍 “Santa is X miles away” (Christmas box + streamer bar)
+function r29AwayLine(now){ const d=r29Dist(), v=r29MyVisit(); if (d==null||!v||!v.at) return ''; if (now>=v.at+60000) return `<small class="evPin">🎅 Santa already visited ${esc(shortName(current))}! He’s now ${r29Fmt(d)} away · <a href="#" id="r29Away">details</a></small>`;
+  return `<small class="evPin">📍 Santa is <b>${r29Fmt(d)}</b> from ${esc(shortName(current))} · here about ${r29Tm(v.at)} · <a href="#" id="r29Away">details</a></small>`; }
+function openAway(){ const d=r29Dist(), v=r29MyVisit(); if (d==null){ showModal(`<h3>📍 How far is Santa?</h3><p>On Christmas Eve this shows how far Santa is from ${esc(current?shortName(current):'you')}, counting down live.</p>`); return; }
+  const left=v&&v.at?v.at-simNow():0; showModal(`<h3>📍 How far is Santa?</h3><div style="text-align:center;font-size:40px;font-weight:800" id="awD">${r29Fmt(d)}</div><p style="text-align:center">from ${esc(shortName(current))}</p>${left>0?`<div class="advMsg" style="text-align:center">⏰ Santa should reach you in about <b>${left>36e5?Math.floor(left/36e5)+' h ':''}${Math.floor(left%36e5/6e4)} min</b> (around ${r29Tm(v.at)}).<br>🛏️ Be asleep before then!</div>`:'<div class="advMsg">🎁 Santa already came to your town!</div>'}`);
+  clearInterval(R29.awIv); R29.awIv=setInterval(()=>{ const e=$('awD'), dd=r29Dist(); if (!e||dd==null){ clearInterval(R29.awIv); return; } e.textContent=r29Fmt(dd); },1000); }
+
+// ---------- 🗳️ guess Santa’s next stop
+function openGuessNext(){ const y=santa.y||lpYear(simNow()), G_=store.get('guessNext',{}), me=G_[y]||{pts:0,tries:0,last:-1};
+  if (!santa.on||!santa.next||santa.next[0]==="Santa's Village"){ showModal(`<h3>🗳️ Guess Santa’s next stop</h3><p>${santa.done?`Santa is home! Your score: <b>${me.pts}</b> right out of ${me.tries} guesses.`:'On Christmas Eve, guess where Santa will land next — 1 point for every right guess!'}</p>`); return; }
+  const i=santa.idx, nx=santa.next, done=me.last===i; let r=i*977+y; const rnd=()=>{ r=(r*9301+49297)%233280; return r/233280; };
+  const pool=ROUTE.slice(i+2,i+40).filter(x=>x[6]&&x[0]!==nx[0]); const opts=[nx]; while (opts.length<4&&pool.length) opts.push(pool.splice(Math.floor(rnd()*pool.length),1)[0]); opts.sort(()=>rnd()-.5);
+  showModal(`<h3>🗳️ Where will Santa land next?</h3><p class="mut">Santa just left ${esc(santa.stop?santa.stop[0]:'')}. Score: <b>${me.pts}</b>/${me.tries}</p>${done?`<div class="advMsg">✅ You already guessed this one! Wait for Santa to land, then guess again.</div>`:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${opts.map((o,k)=>`<button class="btn" data-gn="${k}" style="white-space:normal">📍 ${esc(o[0])}<br><small class="mut">${esc(o[1])}</small></button>`).join('')}</div>`}`);
+  document.querySelectorAll('[data-gn]').forEach(b=>b.onclick=()=>{ const o=opts[+b.dataset.gn], ok=o===nx; me.tries++; if (ok) me.pts++; me.last=i; G_[y]=me; store.set('guessNext',G_); try{ sfx(ok?'ding':'pop'); if (ok) fx.burst(innerWidth/2,innerHeight/2,true); }catch(e){}
+    showModal(`<h3>${ok?'🎉 Right!':'❌ Not this time'}</h3><p>Santa’s next stop is <b>${esc(nx[0])}, ${esc(nx[1])}</b>.</p><p>Score: <b>${me.pts}</b> right out of ${me.tries}.</p><p class="mut">Guess again after he lands there!</p>`); }); }
+
+// ---------- 🌦️ sleigh weather at Santa’s spot
+var R29_WX={};
+function wxWord(c){ return c===0?['☀️','Clear sky']:c<=2?['🌤️','A few clouds']:c===3?['☁️','Cloudy']:c<=48?['🌫️','Foggy']:c<=57?['🌦️','Drizzle']:c<=67?['🌧️','Rain']:c<=77?['❄️','Snow']:c<=82?['🌧️','Rain showers']:c<=86?['🌨️','Snow showers']:['⛈️','Thunderstorms']; }
+async function openSleighWeather(){ if (!santa.on){ showModal(`<h3>🌦️ Sleigh weather</h3><p>On Christmas Eve, see the real weather wherever Santa is flying!</p>`); return; }
+  const k=santa.idx; showModal(`<h3>🌦️ Sleigh weather</h3><p class="mut">Checking the sky over ${esc(santa.stop?santa.stop[0]:'Santa')}…</p>`);
+  try{ let w=R29_WX[k]; if (!w){ const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${santa.lat.toFixed(2)}&longitude=${santa.lon.toFixed(2)}&current=temperature_2m,weather_code,wind_speed_10m,is_day`); w=(await r.json()).current; R29_WX[k]=w; }
+    const [ic,word]=wxWord(w.weather_code), us=useUS(), t=us?Math.round(w.temperature_2m*9/5+32)+'°F':Math.round(w.temperature_2m)+'°C', wind=us?Math.round(w.wind_speed_10m*.6214)+' mph':Math.round(w.wind_speed_10m)+' km/h';
+    const note=w.wind_speed_10m>40?'Windy up here! The reindeer are pulling extra hard. 🦌💨':w.weather_code>=71&&w.weather_code<=86?'Snowy — Rudolph’s nose is lighting the way! 🔴':w.temperature_2m>25?'Hot down there! Santa took off his coat. 🥵':w.weather_code<=1?'Perfect flying weather! ✨':'The sleigh’s doing fine. 🛷';
+    if (!$('xBody')) return; showModal(`<h3>🌦️ Sleigh weather</h3><div style="text-align:center;font-size:64px">${ic}</div><p style="text-align:center;font-size:20px;font-weight:700">${word} · ${t}</p><p style="text-align:center">💨 Wind ${wind}</p><div class="advMsg">🎅 Over ${esc(santa.stop?santa.stop[0]+', '+santa.stop[1]:'')}: ${note}</div><p class="mut">Real weather right now from Open-Meteo.</p>`); }
+  catch(e){ showModal(`<h3>🌦️ Sleigh weather</h3><p>Couldn’t reach the weather service — check your internet and try again.</p>`); } }
+
+// ---------- 🧭 full route map: every stop on the globe (gold = visited, white = still to come)
+var R29_RT={pts:null,key:''};
+function r29RouteTick(now){ const on=mode==='globe'&&theme==='christmas'&&store.get('routeMap',false); if (!on){ if (R29_RT.pts) R29_RT.pts.visible=false; return; }
+  if (!R29_RT.pts){ const n=ROUTE.length, pos=new Float32Array(n*3), col=new Float32Array(n*3); ROUTE.forEach((r,i)=>{ const v=llToEcef(r[2],r[3]).multiplyScalar(1.003); pos.set([v.x,v.y,v.z],i*3); }); const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
+    R29_RT.pts=new THREE.Points(g,new THREE.PointsMaterial({size:7,sizeAttenuation:false,map:p27Glow(),vertexColors:true,transparent:true,depthWrite:false})); R29_RT.pts.frustumCulled=false; R29_RT.pts.renderOrder=5; G.frame.add(R29_RT.pts); }
+  const idx=santa.done?ROUTE.length:santa.on?santa.idx:-1, k=idx+''; if (R29_RT.key!==k){ R29_RT.key=k; const c=R29_RT.pts.geometry.attributes.color; for (let i=0;i<ROUTE.length;i++){ const vis=i<=idx; c.array.set(vis?[1,.82,.3]:[.75,.82,1],i*3); } c.needsUpdate=true; } R29_RT.pts.visible=true; }
+function toggleRouteMap(){ const v=!store.get('routeMap',false); store.set('routeMap',v); closeModal(); if (v){ if (mode!=='globe') setMode('globe'); try{ flyToLL(30,current?current.lon:0,3.2); }catch(e){} } toast(v?`🧭 Santa’s route: all ${ROUTE.length-2} stops — gold ones are done, white ones are still to come`:'🧭 Route map off'); }
+
+// ---------- ⏱️ when does Santa reach any town?
+function openAnyTown(){ showModal(`<h3>⏱️ When does Santa get to…</h3><p class="mut">Search any town — a friend’s, a cousin’s, anywhere in the world.</p><input id="atQ" type="search" placeholder="Town name, e.g. Hastings" autocomplete="off"><div id="atR"></div>`);
+  const go=()=>{ const raw=$('atQ').value.trim(), el=$('atR'); if (!el) return; if (raw.length<2){ el.innerHTML=''; return; } if (!P.ready){ el.innerHTML='<p class="mut">Still loading the town list…</p>'; return; }
+    const parts=raw.split(',').map(fold).filter(Boolean), q=parts[0]||'', qual=parts.slice(1).join(' '), hits=[]; for (let i=0;i<P.n&&hits.length<400;i++){ const k=P.key[i]; if (!(k===q||k.startsWith(q))) continue; if (qual){ const a=P.ad[i].toLowerCase(); if (!(a===qual||ccMatches(P.cc[i],qual))) continue; } hits.push(i); }
+    hits.sort((a,b)=>(P.key[b]===q)-(P.key[a]===q)||P.pop[b]-P.pop[a]); const y=santa.y||lpYear(simNow());
+    el.innerHTML=hits.slice(0,6).map(i=>{ const L=placeLabel(i), pl={lat:P.lat[i],lon:P.lon[i],cc:P.cc[i]}, z=guessZone(pl.lat,pl.lon,pl.cc), v=santaVisitFor(pl,y); santaVisit.key='';
+      const when=v&&v.at?new Date(v.at).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit',timeZone:z.tz||undefined}):'—', past=v&&v.at&&simNow()>v.at;
+      return `<div class="advMsg"><b>📍 ${esc(L[0])}</b> <small class="mut">${esc(L.slice(1).join(', '))}</small><br>🎅 Santa arrives about <b>${when}</b> their time${past?' — he’s already been there! 🎁':''}</div>`; }).join('')||'<p class="mut">No town found. Try adding the state or country, like “Hastings, NY”.</p>'; };
+  $('atQ').oninput=()=>{ clearTimeout(R29.atT); R29.atT=setTimeout(go,250); }; setTimeout(()=>$('atQ')&&$('atQ').focus(),100); }
+
+// ---------- 🎯 presents delivered in your state (or country)
+function r29Area(){ const v=r29MyVisit(); const st=v&&v.stop||ROUTE.reduce((b,r)=>r[6]&&(!b||gcDist(r[2],r[3],current.lat,current.lon)<gcDist(b[2],b[3],current.lat,current.lon))?r:b,null); if (!st) return null; const reg=st[1], area=/USA$|Canada$|Australia$/.test(reg)?reg.split(',')[0]:reg.split(',').pop().trim(); return {area,match:r=>(/USA$|Canada$|Australia$/.test(r[1])?r[1].split(',')[0]:r[1].split(',').pop().trim())===area}; }
+function r29AreaTotals(){ const A=r29Area(); if (!A) return null; const idx=santa.done?ROUTE.length:santa.on?santa.idx:-1; let all=0, got=0, stops=0, seen=0; for (let i=1;i<ROUTE.length;i++){ const r=ROUTE[i]; if (!A.match(r)) continue; const n=r[6]-ROUTE[i-1][6]; all+=n; stops++; if (i<=idx){ got+=n; seen++; } } return {...A,all,got,stops,seen}; }
+function openAreaCounter(){ const T=r29AreaTotals(); if (!T){ showModal(`<h3>🎯 Presents in your area</h3><p>Pick a town first.</p>`); return; } const big=n=>Math.round(n).toLocaleString('en-US'), pct=T.all?Math.round(T.got/T.all*100):0;
+  showModal(`<h3>🎯 Presents in ${esc(T.area)}</h3><div style="text-align:center;font-size:38px;font-weight:800" id="acN">${big(T.got)}</div><p style="text-align:center">presents delivered in ${esc(T.area)}${santa.on?' so far tonight':santa.done?' this Christmas':''}</p>
+   <div style="height:18px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#3cb371,#ffd36b)"></div></div>
+   <p style="text-align:center">${T.seen}/${T.stops} stops in ${esc(T.area)} · ${pct}% of ${big(T.all)} presents</p>${!santa.on&&!santa.done?'<p class="mut">This counts up live when Santa reaches your area on Christmas Eve.</p>':''}`); }
+
+// ---------- 🔁 picture-in-picture mini tracker (keep it in a corner over other apps or your stream)
+function r29DrawPip(c){ const x=c.getContext('2d'), W=c.width, H=c.height; x.fillStyle='#071428'; x.fillRect(0,0,W,H); const mx=lon=>(lon+180)/360*W, my=lat=>(90-lat)/180*(H*.78)+H*.02, idx=santa.done?ROUTE.length:santa.on?santa.idx:-1;
+  ROUTE.forEach((r,i)=>{ x.fillStyle=i<=idx?'#ffd36b':'rgba(180,200,255,.35)'; x.beginPath(); x.arc(mx(r[3]),my(r[2]),i<=idx?2.6:1.8,0,7); x.fill(); });
+  if (current){ x.fillStyle='#ff5a5a'; x.beginPath(); x.arc(mx(current.lon),my(current.lat),5,0,7); x.fill(); }
+  if (santa.on){ x.font='28px serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('🛷',mx(santa.lon),my(santa.lat)); }
+  x.fillStyle='rgba(0,0,0,.55)'; x.fillRect(0,H*.8,W,H*.2); x.fillStyle='#fff'; x.textAlign='left'; x.textBaseline='middle'; x.font='bold 22px system-ui';
+  const st=santa.on&&santa.stop?santa.stop[0]:'', d=r29Dist();
+  x.fillText(santa.on?`🎅 ${st} · 🎁 ${Math.round(santa.presents||0).toLocaleString('en-US')}`:santa.done?'🏁 Santa made it home!':'🎅 Santa takes off Christmas Eve',12,H*.86);
+  x.font='18px system-ui'; x.fillStyle='#ffd36b'; x.fillText(d!=null?`📍 ${r29Fmt(d)} from ${current?shortName(current):'you'}`:(npTakeoff()?`Takeoff in ${Math.max(0,Math.floor((npTakeoff()-simNow())/864e5))} days`:''),12,H*.95); }
+async function openPip(){ try{ if (document.pictureInPictureElement){ await document.exitPictureInPicture(); return; }
+    let c=R29.pipC; if (!c){ c=R29.pipC=document.createElement('canvas'); c.width=480; c.height=300; } r29DrawPip(c);
+    let v=R29.pipV; if (!v){ v=R29.pipV=document.createElement('video'); v.muted=true; v.playsInline=true; v.srcObject=c.captureStream(4); v.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;bottom:0;left:0'; document.body.appendChild(v); }
+    clearInterval(R29.pipIv); R29.pipIv=setInterval(()=>r29DrawPip(c),1000); await v.play(); await v.requestPictureInPicture(); closeModal(); toast('🔁 Mini tracker is floating — drag it to any corner');
+    v.addEventListener('leavepictureinpicture',()=>clearInterval(R29.pipIv),{once:true}); }
+  catch(e){ showModal(`<h3>🔁 Mini tracker</h3><p>This browser can’t float the tracker in a window. Try it in Chrome or Safari on a computer, or the app on iPhone.</p><p class="mut">For streaming, 📺 Streamer mode works everywhere.</p>`); } }
+
+// ---------- wiring
+var _ll29=layerLines; layerLines=function(now){ let s=_ll29(now); if (theme==='christmas' && santa.on) s=r29AwayLine(now)+s; return s; };
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('#r29Away'); if (a){ e.preventDefault(); openAway(); } });
+var _lt29=layersTick; layersTick=function(now,M){ _lt29(now,M); r29RouteTick(now); const sc=$('santaCard'); if (sc){ let e=$('scAway'); const d=r29Dist(); if (d!=null && theme==='christmas'){ if (!e){ e=document.createElement('div'); e.id='scAway'; e.style.cssText='font:600 13px system-ui;text-align:center;margin-top:6px;opacity:.95;cursor:pointer'; e.onclick=ev=>{ ev.stopPropagation(); openAway(); }; sc.appendChild(e); } const v=r29MyVisit(), done=v&&v.at&&now>=v.at+60000, t='📍 Santa is '+r29Fmt(d)+(done?' away — he already came to you! 🎁':' from '+shortName(current)); if (e.textContent!==t) e.textContent=t; } else if (e) e.remove(); } };
+var _sb29=streamerBar; streamerBar=function(now){ _sb29(now); const d=r29Dist(), b=$('stBar'); if (d!=null && b && !REPLAY.on){ const r=b.querySelector('.stRow'); if (r) r.insertAdjacentHTML('beforeend',`<span>📍 ${r29Fmt(d)} from ${esc(shortName(current))}</span>`); } };
+var _xm29=xmHub; xmHub=function(){ const H=_xm29(); H[1][2].unshift(['📍','How far is Santa?',openAway],['🗳️','Guess the next stop',openGuessNext],['⏱️','When does Santa get to…',openAnyTown]); H[1][2].push(['🌦️','Sleigh weather',openSleighWeather],['🧭',store.get('routeMap',false)?'Route map (on)':'Santa’s route map',toggleRouteMap],['🎯','Presents in your state',openAreaCounter],['🔁','Mini tracker window',openPip]); return H; };
+if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {openAway,openGuessNext,openSleighWeather,toggleRouteMap,openAnyTown,openAreaCounter,openPip,r29DrawPip,layerLines});
+
 var _zAxis=new THREE.Vector3(0,0,1); EXTRAS_READY=true;
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) window.__x={ISS,issNextPass,issAt,sunAt,sunState,get current(){return current;},GAME,LAYERS,SET,layerNote,noteFor};
 frame();
