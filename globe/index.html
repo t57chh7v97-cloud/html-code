@@ -2048,7 +2048,7 @@ function checkBedtime(now, v){
   if (santa.on && v.stop){
     const km=gcDist(current.lat,current.lon,santa.lat,santa.lon), until=(v.at-now)/60000;
     near = until>0 && (km<1200 || until<45);          // only BEFORE he reaches your stop — once he's there the card takes over
-    if (near) msg = until>=1.5 ? `He's ${Math.round(km).toLocaleString()} km away and due at ${placeName(v.stop)} in about ${Math.round(until)} min.` : `He's ${Math.round(km).toLocaleString()} km away and lands at ${placeName(v.stop)} any moment!`;
+    if (near) msg = until>=1.5 ? `He's ${useUS()?Math.round(km*.6214).toLocaleString()+' miles':Math.round(km).toLocaleString()+' km'} away and due at ${placeName(v.stop)} in about ${Math.round(until)} min.` : `He's ${useUS()?Math.round(km*.6214).toLocaleString()+' miles':Math.round(km).toLocaleString()+' km'} away and lands at ${placeName(v.stop)} any moment!`;
   }
   const key=`${santa.y}|${current.lat.toFixed(2)},${current.lon.toFixed(2)}`;
   const show = near && bedDismissed!==key;
@@ -7540,7 +7540,7 @@ function r29MyVisit(){ const y=santa.y||lpYear(simNow()); return current?santaVi
 function r29Tm(t){ return new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:current&&current.tz||undefined}); }
 
 // ---------- 📍 “Santa is X miles away” (Christmas box + streamer bar)
-function r29AwayLine(now){ const d=r29Dist(), v=r29MyVisit(); if (d==null||!v||!v.at) return ''; if (now>=v.at+60000) return `<small class="evPin">🎅 Santa already visited ${esc(shortName(current))}! He’s now ${r29Fmt(d)} away · <a href="#" id="r29Away">details</a></small>`;
+function r29AwayLine(now){ const d=r29Dist(), v=r29MyVisit(); if (d==null||!v||!v.at) return ''; if (now>=+v.at+60000) return `<small class="evPin">🎅 Santa already visited ${esc(shortName(current))}! He’s now ${r29Fmt(d)} away · <a href="#" id="r29Away">details</a></small>`;
   return `<small class="evPin">📍 Santa is <b>${r29Fmt(d)}</b> from ${esc(shortName(current))} · here about ${r29Tm(v.at)} · <a href="#" id="r29Away">details</a></small>`; }
 function openAway(){ const d=r29Dist(), v=r29MyVisit(); if (d==null){ showModal(`<h3>📍 How far is Santa?</h3><p>On Christmas Eve this shows how far Santa is from ${esc(current?shortName(current):'you')}, counting down live.</p>`); return; }
   const left=v&&v.at?v.at-simNow():0; showModal(`<h3>📍 How far is Santa?</h3><div style="text-align:center;font-size:40px;font-weight:800" id="awD">${r29Fmt(d)}</div><p style="text-align:center">from ${esc(shortName(current))}</p>${left>0?`<div class="advMsg" style="text-align:center">⏰ Santa should reach you in about <b>${left>36e5?Math.floor(left/36e5)+' h ':''}${Math.floor(left%36e5/6e4)} min</b> (around ${r29Tm(v.at)}).<br>🛏️ Be asleep before then!</div>`:'<div class="advMsg">🎁 Santa already came to your town!</div>'}`);
@@ -7611,7 +7611,7 @@ async function openPip(){ try{ if (document.pictureInPictureElement){ await docu
 // ---------- wiring
 var _ll29=layerLines; layerLines=function(now){ let s=_ll29(now); if (theme==='christmas' && santa.on) s=r29AwayLine(now)+s; return s; };
 document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('#r29Away'); if (a){ e.preventDefault(); openAway(); } });
-var _lt29=layersTick; layersTick=function(now,M){ _lt29(now,M); r29RouteTick(now); const sc=$('santaCard'); if (sc){ let e=$('scAway'); const d=r29Dist(); if (d!=null && theme==='christmas' && sc.classList.contains('compact')){ if (!e){ e=document.createElement('div'); e.id='scAway'; e.style.cssText='font:600 13px system-ui;text-align:center;margin:6px 0 2px;opacity:.95;cursor:pointer'; e.onclick=ev=>{ ev.stopPropagation(); openAway(); }; sc.appendChild(e); } const v=r29MyVisit(), done=v&&v.at&&now>=v.at+60000, t='📍 Santa is '+r29Fmt(d)+(done?' away — he already came to you! 🎁':' from '+shortName(current)); if (e.textContent!==t) e.textContent=t; } else if (e) e.remove(); } };
+var _lt29=layersTick; layersTick=function(now,M){ _lt29(now,M); r29RouteTick(now); const sc=$('santaCard'); if (sc){ let e=$('scAway'); const d=r29Dist(); if (d!=null && theme==='christmas' && sc.classList.contains('compact')){ if (!e){ e=document.createElement('div'); e.id='scAway'; e.style.cssText='font:600 13px system-ui;text-align:center;margin:6px 0 2px;opacity:.95;cursor:pointer'; e.onclick=ev=>{ ev.stopPropagation(); openAway(); }; sc.appendChild(e); } const v=r29MyVisit(), done=v&&v.at&&now>=+v.at+60000, t='📍 Santa is '+r29Fmt(d)+(done?' away — he already came to you! 🎁':' from '+shortName(current)); if (e.textContent!==t) e.textContent=t; } else if (e) e.remove(); } };
 var _sb29=streamerBar; streamerBar=function(now){ _sb29(now); const d=r29Dist(), b=$('stBar'); if (d!=null && b && !REPLAY.on){ const r=b.querySelector('.stRow'); if (r) r.insertAdjacentHTML('beforeend',`<span>📍 ${r29Fmt(d)} from ${esc(shortName(current))}</span>`); } };
 var _xm29=xmHub; xmHub=function(){ const H=_xm29(); H[1][2].unshift(['📍','How far is Santa?',openAway],['🗳️','Guess the next stop',openGuessNext],['⏱️','When does Santa get to…',openAnyTown]); H[1][2].push(['🌦️','Sleigh weather',openSleighWeather],['🧭',store.get('routeMap',false)?'Route map (on)':'Santa’s route map',toggleRouteMap],['🎯','Presents in your state',openAreaCounter],['🔁','Mini tracker window',openPip]); return H; };
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {openAway,openGuessNext,openSleighWeather,toggleRouteMap,openAnyTown,openAreaCounter,openPip,r29DrawPip,layerLines});
@@ -7734,7 +7734,7 @@ function openMailbag(){ const M=r31Mail(), L=Object.entries(M).sort((a,b)=>b[1]-
 
 // ---------- 🗺️ sticker map: a sticker for every country Santa visits while you’re watching
 var R31_ST={pts:null,key:''}, R31_EM=['⭐','🎄','⛄','🎁','🦌','🔔','❄️','🍪','🎅','🧝'];
-function r31StickerTick(now){ if (santa.on && santa.stop && document.visibilityState==='visible'){ const y=santa.y||lpYear(now), S=store.get('stickers',{}), m=S[y]||{}, c=_cntry(santa.stop)||santa.stop[1]; if (c && !/North Pole/.test(c) && !m[c]){ m[c]={lat:santa.stop[2],lon:santa.stop[3],e:R31_EM[Object.keys(m).length%R31_EM.length]}; S[y]=m; store.set('stickers',S); R31_ST.key=''; if (Object.keys(m).length>1) toast(`🗺️ New sticker: ${m[c].e} ${c}!`); } }
+function r31StickerTick(now){ if (santa.on && santa.stop && document.visibilityState==='visible'){ const y=santa.y||lpYear(now), S=store.get('stickers',{}), m=S[y]||{}, c=_cntry(santa.stop)||santa.stop[1]; if (c && !/North Pole/.test(c) && !m[c]){ m[c]={lat:santa.stop[2],lon:santa.stop[3],e:R31_EM[Object.keys(m).length%R31_EM.length]}; S[y]=m; store.set('stickers',S); R31_ST.key=''; } }
   const y=santa.y||lpYear(now), m=(store.get('stickers',{})[y])||{}, list=Object.values(m), on=mode==='globe'&&theme==='christmas'&&list.length&&store.get('stickersShow',true); if (!on){ if (R31_ST.g) R31_ST.g.visible=false; return; }
   const k=list.length+''; if (R31_ST.key!==k){ R31_ST.key=k; if (R31_ST.g){ G.frame.remove(R31_ST.g); R31_ST.g.children.forEach(o=>o.geometry.dispose()); } R31_ST.g=new THREE.Group(); const byE={}; list.forEach(s=>(byE[s.e]=byE[s.e]||[]).push(s));
     Object.entries(byE).forEach(([e,a])=>{ const pos=new Float32Array(a.length*3); a.forEach((s,i)=>{ const v=llToEcef(s.lat,s.lon).multiplyScalar(1.008); pos.set([v.x,v.y,v.z],i*3); }); const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); const p=new THREE.Points(g,new THREE.PointsMaterial({size:22,sizeAttenuation:false,map:emojiTex(e,'#ffffff'),transparent:true,depthWrite:false})); p.frustumCulled=false; p.renderOrder=6; R31_ST.g.add(p); }); G.frame.add(R31_ST.g); }
@@ -7868,7 +7868,7 @@ function toggleEveMode(on){ on=on==null?!document.body.classList.contains('eveMo
 document.head.insertAdjacentHTML('beforeend',`<style>body.eveMode #top,body.eveMode #card,body.eveMode #mapCtl,body.eveMode #legend,body.eveMode #musicCard,body.eveMode #glance,body.eveMode #timeBar{display:none!important}
  #eveBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:9;display:flex;gap:4px;background:rgba(10,16,32,.82);border:1px solid rgba(255,211,107,.45);border-radius:16px;padding:5px;backdrop-filter:blur(8px)}
  body.santa-cam #eveBar{display:none} #eveBar button{background:none;border:0;color:#fff;font-size:20px;display:flex;flex-direction:column;align-items:center;padding:4px 7px;border-radius:10px;cursor:pointer} #eveBar button small{font-size:10px;opacity:.8;margin-top:1px} #eveBar button:hover{background:rgba(255,255,255,.1)}
- #angBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:12;display:none;gap:4px;background:rgba(10,16,32,.85);border-radius:14px;padding:5px} body.santa-cam #angBar{display:flex}
+ #angBar{position:fixed;left:8px;top:38%;flex-direction:column;z-index:12;display:none;gap:4px;background:rgba(10,16,32,.85);border-radius:14px;padding:5px} body.santa-cam #angBar{display:flex}
  #angBar button{background:none;border:0;color:#fff;font:600 12px system-ui;padding:6px 8px;border-radius:9px;cursor:pointer} #angBar button.on{background:rgba(255,211,107,.25)}</style>`);
 function eveLine(now){ if (!current||theme!=='christmas'||!santa.on||document.body.classList.contains('eveMode')) return ''; return `<small>🎄 <a href="#" id="r32Eve">Christmas Eve mode</a> — just Santa, no clutter</small>`; }
 
@@ -7968,7 +7968,15 @@ var _ox33=openXmHub; openXmHub=function(cat,q){ if (cat!=null||q||!current) retu
 // remove copies of things the app already had
 var _xm33=xmHub; xmHub=function(){ const H=_xm33(); H.forEach(c=>{ c[2]=c[2].filter(a=>!['Midnight around the world','My Christmas recap card'].includes(a[1])); }); return H; };
 var _ll33=layerLines; layerLines=function(now){ return _ll33(now).replace(/<small class="evPin">🎆 <a href="#" id="r30Mn">[\s\S]*?<\/small>/,''); };
-if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {openXmHub,xmHubLive:()=>xmHub(),startReplay});
+if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {openXmHub,xmHubLive:()=>xmHub(),startReplay,roots:()=>{ const c=new Map(); globeScene.traverse(o=>{ if(!o.isMesh||!o.visible) return; let q=o,v=true; while(q){ if(!q.visible){v=false;break;} q=q.parent; } if(!v) return; let r=o; while(r.parent&&r.parent!==G.frame&&r.parent!==globeScene) r=r.parent; c.set(r,(c.get(r)||0)+1); }); return [...c].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([r,n])=>[n, r.type, r.name, r.userData&&Object.keys(r.userData).join(','), r===santaRig, r.position.toArray().map(x=>+x.toFixed(3))]); },scan:()=>{ const c={}; globeScene.traverse(o=>{ if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite)||!o.visible) return; let v=true,q=o; while(q){ if(!q.visible){v=false;break;} q=q.parent; } if(!v) return; const k=(o.type)+'|'+(o.parent&&o.parent.name||'')+'|'+(o.geometry&&o.geometry.type)+'|'+(o.material&&o.material.type); c[k]=(c[k]||0)+1; }); return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,12); },rinfo:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,points:renderer.info.render.points,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures})});
+
+
+// ---------- speed: don't draw the 3D sleigh team or the North Pole village while they’re on the far side of the globe
+(function(){ const _r=renderer.render.bind(renderer), P=new THREE.Vector3(), C=new THREE.Vector3(), N=new THREE.Vector3();
+  const behind=(world,cam)=>{ cam.getWorldPosition(C); N.copy(world).normalize(); return N.dot(C.sub(world))< -0.01; };
+  renderer.render=function(scene,cam){ const hid=[]; try{ if (scene===globeScene){ if (santaRig.visible && !santaCam){ santaWorld(P); if (behind(P,cam)){ santaRig.visible=false; hid.push(santaRig); } }
+        if (NP.g && NP.g.visible){ G.frame.updateMatrixWorld(); P.copy(llToEcef(90,0)); G.frame.localToWorld(P); if (behind(P,cam)){ NP.g.visible=false; hid.push(NP.g); } } } }catch(e){}
+    _r(scene,cam); hid.forEach(o=>o.visible=true); }; })();
 
 var _zAxis=new THREE.Vector3(0,0,1); EXTRAS_READY=true;
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) window.__x={ISS,issNextPass,issAt,sunAt,sunState,get current(){return current;},GAME,LAYERS,SET,layerNote,noteFor};
