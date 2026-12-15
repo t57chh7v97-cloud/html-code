@@ -7284,10 +7284,10 @@ function startReplay(){ closeModal(); if (mode!=='globe') setMode('globe'); REPL
   if (!$('stBar')){ const d=document.createElement('div'); d.id='stBar'; document.body.appendChild(d); } if (!$('stExit')){ const x=document.createElement('button'); x.id='stExit'; x.textContent='✕'; x.onclick=stopReplay; document.body.appendChild(x); } else $('stExit').onclick=stopReplay;
   if (!REPLAY.pts){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3),3)); REPLAY.pts=new THREE.Points(g,new THREE.PointsMaterial({size:40,sizeAttenuation:false,map:emojiTex('🛷','#ff4d4d'),transparent:true,depthWrite:false})); REPLAY.pts.frustumCulled=false; REPLAY.pts.renderOrder=7; G.frame.add(REPLAY.pts); } REPLAY.pts.visible=true; }
 function stopReplay(){ REPLAY.on=false; if (REPLAY.pts) REPLAY.pts.visible=false; document.body.classList.remove('streamer'); ['stBar','stExit'].forEach(id=>$(id)&&$(id).remove()); }
-function replayTick(){ if (!REPLAY.on) return; const f=Math.min(1,(performance.now()-REPLAY.t0)/REPLAY.dur), end=ROUTE[ROUTE.length-1][4], tt=f*end; let i=0; while (i<ROUTE.length-2 && ROUTE[i+1][4]<=tt) i++;
+function replayTick(){ if (!REPLAY.on) return; const f=Math.min(1,(performance.now()-REPLAY.t0)/REPLAY.dur), end=ROUTE[ROUTE.length-1][4], st0=ROUTE[0][5], tt=st0+f*(end-st0); let i=0; while (i<ROUTE.length-2 && ROUTE[i+1][4]<=tt) i++;
   const a=ROUTE[i], b=ROUTE[i+1]||a, u=Math.max(0,Math.min(1,(tt-a[5])/Math.max(1,b[4]-a[5]))), p=_along([a[2],a[3]],[b[2],b[3]],u), v=llToEcef(p[0],p[1]).multiplyScalar(1.01);
   REPLAY.pts.geometry.attributes.position.array.set([v.x,v.y,v.z]); REPLAY.pts.geometry.attributes.position.needsUpdate=true; const step=Math.floor(f*40); if (step!==REPLAY.last){ REPLAY.last=step; flyToLL(p[0],p[1],2.1); }
-  const pres=Math.round((a[6]||0)+((b[6]||0)-(a[6]||0))*u); if ($('stBar')) $('stBar').innerHTML=`<div class="stBig">🎬 Santa’s night · ${esc(a[0])}${a[1]?', '+esc(_cntry(a)):''}</div><div class="stRow"><span>🎁 ${pres.toLocaleString('en-US')}</span><span>📍 stop ${i} of ${ROUTE.length-2}</span><span>${Math.round(f*100)}%</span></div>`;
+  const pres=Math.round((a[6]||0)+((b[6]||0)-(a[6]||0))*u); if ($('stBar')) $('stBar').innerHTML=`<div class="stBig">🎬 Santa’s night · ${esc(a[0])}${a[1]?', '+esc(_cntry(a)):''}</div><div class="stRow"><span>🎁 ${pres.toLocaleString('en-US')}</span><span>📍 stop ${Math.min(i+1,ROUTE.length-2)} of ${ROUTE.length-2}</span><span>${Math.round(f*100)}%</span></div>`;
   if (f>=1){ REPLAY.on=false; setTimeout(()=>{ stopReplay(); try{ fx.celebrate(4000); }catch(e){} toast('🏁 And home to the North Pole! Merry Christmas! 🎄'); },1500); } }
 
 // ---------- 🎄 ornament maker (hangs over your town on the globe in December)
@@ -7947,6 +7947,28 @@ var _ll32=layerLines; layerLines=function(now){ return _ll32(now)+eveLine(now)+f
 document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('#r32Eve,#r32Fn'); if (!a) return; e.preventDefault(); if (a.id==='r32Eve') toggleEveMode(true); else { store.set('futureRead',localParts(simNow(),current).year); openFutureNote(); } });
 var _xm32=xmHub; xmHub=function(){ const H=_xm32(); H[0][2].unshift(['🔥','Daily task streak',openStreak]); H[0][2].push(['📬','Note to future me',openFutureNote]); H[1][2].unshift(['🎄','Christmas Eve mode',()=>toggleEveMode(true)]); H[1][2].push(['🛰️','Sleigh camera angles',openAngles],['📈','Presents per minute',openPpm],['🌐',store.get('tzStripe',false)?'Time zone stripe (on)':'Time zone stripe',toggleTz]); H[3][2].push(['🖼️','YouTube thumbnail maker',openThumb],['⏲️','Starting soon screen',openSoon]); H[5][2].push(['📚','My Christmas yearbook',openYearbook]); return H; };
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {openXmHub,toggleEveMode,openStreak,openAngles,r32Angle,openPpm,toggleTz,openThumb,openSoon,openYearbook,openFutureNote,openRecap});
+
+
+/* =========================================================
+   ROUND 33 — less crowded: Christmas activities opens on a short “right now” list for today’s date; everything else is under “Browse all”
+   ========================================================= */
+var R33_PICKS=[
+ [m=>m.mo===11&&m.d<=23,['Daily task streak','Daily Christmas puzzle','Elf on the globe','Advent calendar','Letter to Santa','Wish list','Sleeps sticker calendar','Toy workshop progress']],
+ [m=>m.mo===11&&m.d===24&&!santa.on&&!santa.done,['Christmas Eve mode','My Christmas Eve schedule','Family tracker','When does Santa get to…','Santa alerts','North Pole live','Streamer mode','Sleeps sticker calendar']],
+ [m=>santa.on,['Christmas Eve mode','How far is Santa?','Family tracker','Guess the next stop','Sleigh camera angles','Santa’s diary','Streamer mode','Santa sightings']],
+ [m=>m.mo===11&&m.d===25,['Unwrap your presents','Christmas recap card','Santa cam photo','Santa’s night replay','Trip totals','Santa’s mailbag']],
+ [m=>m.mo===11&&m.d>=26,['Santa’s vacation (Dec 26–31)','Christmas recap card','My Christmas yearbook','New Year’s midnight wave','Note to future me','New Year’s resolutions']],
+ [m=>true,['Advent calendar','Letter to Santa','Wish list','Christmas around the world']]];
+var _ox33=openXmHub; openXmHub=function(cat,q){ if (cat!=null||q||!current) return _ox33(cat,q); const lp=localParts(simNow(),current), m={mo:lp.month,d:lp.day}, all=r32All(), want=(R33_PICKS.find(p=>p[0](m))||R33_PICKS[R33_PICKS.length-1])[1], picks=want.map(k=>all.find(x=>x.k===r32Key(k))).filter(Boolean), F=store.get('xmFav',[]), favs=F.map(k=>all.find(x=>x.k===k)).filter(x=>x&&!picks.includes(x)), T=r32TaskToday(), list=[...picks,...favs];
+  showModal(`<h3>🎄 Christmas</h3><input id="xmQ" type="search" placeholder="🔍 Search all ${all.length} activities…" autocomplete="off" style="margin-bottom:8px"><div id="xmRes"></div><div id="xmMain">${T?`<button class="btn" id="xmTask" style="width:100%;margin-bottom:8px;text-align:left;white-space:normal">🔥 <b>Today:</b> ${esc(T.t)}${T.done?' ✅':''}</button>`:''}
+   <b>${santa.on?'🛷 Santa is flying!':'✨ Right now'}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px">${list.map((it,i)=>r32Btn(it,i)).join('')}</div>
+   <button class="btn" id="xmAll" style="width:100%">📂 Browse all ${all.length} activities</button></div>`);
+  r32Wire(list,()=>openXmHub()); if ($('xmTask')) $('xmTask').onclick=openStreak; $('xmAll').onclick=()=>_ox33();
+  $('xmQ').oninput=()=>{ const v=$('xmQ').value.trim(); if (v) _ox33(null,v); }; };
+// remove copies of things the app already had
+var _xm33=xmHub; xmHub=function(){ const H=_xm33(); H.forEach(c=>{ c[2]=c[2].filter(a=>!['Midnight around the world','My Christmas recap card'].includes(a[1])); }); return H; };
+var _ll33=layerLines; layerLines=function(now){ return _ll33(now).replace(/<small class="evPin">🎆 <a href="#" id="r30Mn">[\s\S]*?<\/small>/,''); };
+if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {openXmHub,xmHubLive:()=>xmHub(),startReplay});
 
 var _zAxis=new THREE.Vector3(0,0,1); EXTRAS_READY=true;
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) window.__x={ISS,issNextPass,issAt,sunAt,sunState,get current(){return current;},GAME,LAYERS,SET,layerNote,noteFor};
