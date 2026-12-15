@@ -349,7 +349,16 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-</head>
+<style id="r31sc">@media (max-width:720px){
+ #santaCard{max-height:46vh;display:none;flex-direction:column} #santaCard.show{display:flex} #santaCard .sc-top{overflow:auto;padding:8px 12px 6px;display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:end}
+ #santaCard .sc-top #scArrK{grid-column:1;grid-row:1} #santaCard .sc-top #scArr{grid-column:1;grid-row:2;font-size:14px} #santaCard .sc-top #scGiftK{grid-column:2;grid-row:1;margin-top:0!important;text-align:right} #santaCard .sc-top #scGifts{grid-column:2;grid-row:2;font-size:17px;text-align:right}
+ #santaCard .sc-top>*:not(#scArrK):not(#scArr):not(#scGiftK):not(#scGifts){grid-column:1/-1}
+ #santaCard .sc-stats{grid-template-columns:1fr 1fr;font-size:11.5px;gap:2px 8px;margin-top:6px} #santaCard .sc-stats>span{white-space:normal;line-height:1.25}
+ #santaCard #scEnergy{font-size:11.5px!important;margin-top:4px!important} #santaCard #scEnergy>div{height:4px!important}
+ #santaCard:not(.compact) #santaZoom{position:absolute;right:10px;bottom:10px;width:auto;margin:0;padding:7px 10px;font-size:13px;z-index:1} #santaCard:not(.compact) #santaZoom .zl{display:none}
+ #santaCard:not(.compact) .sc-bot{padding:7px 62px 9px 12px;flex:none} #santaCard .sc-stop{font-size:13.5px} #santaCard .sc-in{font-size:15px} #santaCard .sc-k{font-size:10px}
+ #santaCard .sc-tog{display:none}
+}</style></head>
 <body>
 <canvas id="gl"></canvas>
 <canvas id="fx"></canvas>
