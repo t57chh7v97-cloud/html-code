@@ -7978,6 +7978,38 @@ if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window._
         if (NP.g && NP.g.visible){ G.frame.updateMatrixWorld(); P.copy(llToEcef(90,0)); G.frame.localToWorld(P); if (behind(P,cam)){ NP.g.visible=false; hid.push(NP.g); } } } }catch(e){}
     _r(scene,cam); hid.forEach(o=>o.visible=true); }; })();
 
+/* =========================================================
+   ROUND 34 — 🔴 live-stream banner (Christmas Eve) · 🔠 big-text Santa card · 🪶 lite mode
+   ========================================================= */
+var YT_LIVE=YOUTUBE_CHANNEL+'/live';
+// ---------- 🔴 banner: while Santa flies, everyone sees a link to your live stream (no switch needed; the /live link opens whatever you’re streaming)
+function r34LiveTick(){ const want=theme==='christmas'&&santa.on&&store.get('liveBanner',true)&&!sessionStorage.getItem('r34x')&&!document.body.classList.contains('streamer')&&!santaCam&&!document.body.classList.contains('stStats'); let b=$('r34Live');
+  if (!want){ if (b) b.remove(); return; } if (!b){ b=document.createElement('div'); b.id='r34Live'; b.innerHTML=`<a href="${YT_LIVE}" target="_blank" rel="noopener"><span class="dot"></span> Watch the Santa tracker LIVE on YouTube</a><button aria-label="Hide">✕</button>`; document.body.appendChild(b); b.querySelector('button').onclick=()=>{ try{ sessionStorage.setItem('r34x','1'); }catch(e){} b.remove(); }; } }
+document.head.insertAdjacentHTML('beforeend',`<style>#r34Live{position:fixed;left:50%;transform:translateX(-50%);top:calc(156px + env(safe-area-inset-top));z-index:8;display:flex;align-items:center;gap:4px;background:#d40d1c;border-radius:999px;padding:6px 6px 6px 14px;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:94vw}
+ #r34Live a{color:#fff;font:700 14px system-ui;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #r34Live .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin-right:5px;animation:r34p 1.2s infinite} @keyframes r34p{50%{opacity:.25}}
+ #r34Live button{background:rgba(0,0,0,.2);border:0;color:#fff;border-radius:50%;width:24px;height:24px;font-size:12px;cursor:pointer} body.eveMode #r34Live{top:calc(78px + env(safe-area-inset-top))}
+ body.bigText #santaCard .sc-k{font-size:13px!important} body.bigText #santaCard #scArr{font-size:22px!important} body.bigText #santaCard #scGifts{font-size:30px!important} body.bigText #santaCard .sc-stats{font-size:17px!important;grid-template-columns:1fr!important}
+ body.bigText #santaCard .sc-stop{font-size:22px!important} body.bigText #santaCard .sc-in{font-size:26px!important} body.bigText #santaCard #scAway{font-size:17px!important} body.bigText #santaCard #scEnergy{font-size:15px!important} body.bigText #santaCard{max-height:60vh!important}</style>`);
+
+// ---------- 🔠 big-text Santa card
+function toggleBigText(on){ on=on==null?!store.get('bigText',false):on; store.set('bigText',on); document.body.classList.toggle('bigText',on); closeModal(); toast(on?'🔠 Big text on — the Santa card is easier to read':'Big text off'); }
+if (store.get('bigText',false)) document.body.classList.add('bigText');
+
+// ---------- 🪶 lite mode: sharper phone battery & speed — lower resolution, no extra globe effects
+function r34ApplyLite(){ const on=store.get('liteMode',false); renderer.setPixelRatio(on?1:Math.min(devicePixelRatio,2)); try{ dispatchEvent(new Event('resize')); }catch(e){} }
+function toggleLite(on){ on=on==null?!store.get('liteMode',false):on; store.set('liteMode',on); r34ApplyLite(); closeModal(); toast(on?'🪶 Lite mode on — fewer effects, faster and cooler phone':'Lite mode off — all effects back'); }
+(function(){ const _r=renderer.render.bind(renderer); renderer.render=function(scene,cam){ if (scene!==globeScene||!store.get('liteMode',false)) return _r(scene,cam); const hid=[], h=o=>{ if (o&&o.visible){ o.visible=false; hid.push(o); } };
+  try{ h(NP.g); if (typeof CLOUDS!=='undefined') h(CLOUDS.mesh); if (typeof AURORA!=='undefined') h(AURORA.mesh); if (typeof SNOW!=='undefined') h(SNOW.mesh);
+    [WSTAR.pts,ORN.pts,P27_PET.pts,P27_AUR.pts,R28_ELF.pts,R28_LW.pts,R28_SM.pts,R29_RT.pts,R31_ST.g,R31_SG.pts,R32_TZ.pts].forEach(h); }catch(e){}
+  _r(scene,cam); hid.forEach(o=>o.visible=true); }; })();
+if (store.get('liteMode',false)) setTimeout(r34ApplyLite,500);
+
+// ---------- wiring
+var _lt34=layersTick; layersTick=function(now,M){ _lt34(now,M); r34LiveTick(); };
+var _xm34=xmHub; xmHub=function(){ const H=_xm34(); H[1][2].splice(1,0,['🔠',store.get('bigText',false)?'Big text (on)':'Big text Santa card',()=>toggleBigText()],['🪶',store.get('liteMode',false)?'Lite mode (on)':'Lite mode (faster)',()=>toggleLite()],['🔴',store.get('liveBanner',true)?'Live stream banner (on)':'Live stream banner (off)',()=>{ store.set('liveBanner',!store.get('liveBanner',true)); closeModal(); toast(store.get('liveBanner',true)?'🔴 The live stream banner shows while Santa flies':'Live stream banner off'); }]); return H; };
+R33_PICKS[1][1].push('Big text Santa card','Lite mode (faster)'); R33_PICKS[2][1].push('Big text Santa card','Lite mode (faster)');
+if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {toggleBigText,toggleLite});
+
 var _zAxis=new THREE.Vector3(0,0,1); EXTRAS_READY=true;
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) window.__x={ISS,issNextPass,issAt,sunAt,sunState,get current(){return current;},GAME,LAYERS,SET,layerNote,noteFor};
 frame();
