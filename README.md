@@ -8,6 +8,17 @@ If this is the first deploy, GitHub Pages needs to be enabled once under
 *Settings → Pages → Build and deployment → Source: GitHub Actions*; after
 that every push to `main` redeploys automatically.
 
+## KaysDelights.html
+
+A small-business marketing site for Kay's Delights, a fictional Jamaican
+bakery selling handcrafted Black Cake and Coquito. Single self-contained
+page with a hero, about section, a two-item menu (sizes/pricing for Black
+Cake and Coquito flavors), a "how ordering works" explainer, sample
+testimonials, and a contact section with an order form. The form has no
+backend — submitting it opens the visitor's email client with the order
+details pre-filled (`mailto:`), so no server or API key is required. Open
+the file directly in a browser, or visit the live site above.
+
 ## switch.HTML
 
 A simple animated toggle switch, built with a checkbox input and a styled
