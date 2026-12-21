@@ -401,6 +401,7 @@
       <button class="btn mini" data-jump="christmas">🎅 Christmas Eve</button><button class="btn mini" data-jump="newyear">🎆 New Year</button>
       <select id="holJump" aria-label="Jump to any holiday for this place"><option value="">More holidays for this place…</option></select></div>
     <div class="tbRow"><span class="tbk">Speed</span><div class="seg" id="speedSeg"><button data-v="1" class="on">Real</button><button data-v="3600">1 hr/sec</button><button data-v="86400">1 day/sec</button></div></div>
+    <button class="btn" id="tbClose2" style="width:100%">✕ Close time travel</button>
   </div>
   <form id="coordBox" class="glass">
     <input id="latIn" inputmode="decimal" placeholder="Lat  e.g. 40.71">
@@ -1275,7 +1276,8 @@ $('devLock').onclick=()=>{ isDev=false; store.set('devkey',''); applyDev(); toas
 function checkDevHash(){ if (location.hash==='#dev'){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} openDevDlg(); } }
 addEventListener('hashchange',checkDevHash); setTimeout(checkDevHash,300);
 $('tBtn').onclick=()=>{ if (!isDev) return; const on=$('timeBar').classList.toggle('show'); if (on){ fillGoTo(); fillHolJump(); } layout(); };
-$('tbClose').onclick=()=>{ $('timeBar').classList.remove('show'); layout(); toast(traveling()?'⏱ Time travel stays on — tap ● Live in the panel (or ⏱) to go back to now':'⏱ Closed'); };
+function tbCloseNow(e){ if (e){ e.preventDefault(); e.stopPropagation(); } $('timeBar').classList.remove('show'); document.body.classList.remove('tbOpen'); setTimeout(()=>{ try{ layout(); }catch(err){} try{ toast(traveling()?'⏱ Panel closed — time travel is still on. Tap ⏱ to open it again or ● Live to go back to now.':'⏱ Closed'); }catch(err){} },0); }
+['tbClose','tbClose2'].forEach(id=>{ const b=$(id); b.addEventListener('click',tbCloseNow); b.addEventListener('touchend',tbCloseNow,{passive:false}); });
 $('namesBtn').onclick=()=>{ showNames=!showNames; store.set('names',showNames); $('namesBtn').classList.toggle('on',showNames); };
 $('namesBtn').classList.toggle('on',showNames);
 setInterval(()=>{ if ($('timeBar').classList.contains('show')) $('simWhen').textContent = simNow().toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:h12}); }, 250);
@@ -2770,7 +2772,7 @@ function globeDist(){
   return d; }
 function orbitHome(){ const dir = camO.aspect<1 ? new THREE.Vector3(0,1.5,1) : new THREE.Vector3(0,.55,1); camO.position.copy(dir.normalize().multiplyScalar(fitDist(camO, camO.aspect<1?13.2:13))); ctlO.target.set(0,0,0); }
 function layout(){
-  renderer.setSize(innerWidth,innerHeight);
+  { const c=renderer.domElement, pr=renderer.getPixelRatio(); if (c.width!==Math.floor(innerWidth*pr)||c.height!==Math.floor(innerHeight*pr)||c.style.width!==innerWidth+'px'||c.style.height!==innerHeight+'px') renderer.setSize(innerWidth,innerHeight); }   // resizing the canvas wipes it — skip when nothing changed (big freeze on iPhone otherwise)
   const W=innerWidth, H=innerHeight, top=$('top').getBoundingClientRect();
   let ox=0, oy=0;
   const sc=$('santaCard'); const camMode=typeof santaCam!=='undefined' && santaCam;
@@ -8013,6 +8015,10 @@ if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window._
 
 // time travel panel open → hide zoom buttons (a class instead of :has(), which is slow on iPhone)
 try{ new MutationObserver(()=>document.body.classList.toggle('tbOpen',$('timeBar').classList.contains('show'))).observe($('timeBar'),{attributes:true,attributeFilter:['class']}); }catch(e){}
+
+// dev mode: show JavaScript errors on screen so phone-only bugs can be reported with a screenshot
+addEventListener('error',e=>{ try{ if (isDev) toast('⚠️ Error: '+(e.message||e)+' (line '+(e.lineno||'?')+')'); }catch(_){} });
+addEventListener('unhandledrejection',e=>{ try{ if (isDev) toast('⚠️ Error: '+((e.reason&&e.reason.message)||e.reason)); }catch(_){} });
 
 var _zAxis=new THREE.Vector3(0,0,1); EXTRAS_READY=true;
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) window.__x={ISS,issNextPass,issAt,sunAt,sunState,get current(){return current;},GAME,LAYERS,SET,layerNote,noteFor};
