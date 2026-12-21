@@ -358,7 +358,7 @@
  #santaCard:not(.compact) #santaZoom{position:absolute;right:10px;bottom:10px;width:auto;margin:0;padding:7px 10px;font-size:13px;z-index:1} #santaCard:not(.compact) #santaZoom .zl{display:none}
  #santaCard:not(.compact) .sc-bot{padding:7px 62px 9px 12px;flex:none} #santaCard .sc-stop{font-size:13.5px} #santaCard .sc-in{font-size:15px} #santaCard .sc-k{font-size:10px}
  #santaCard .sc-tog{display:none}
-}</style></head>
+}</style><style id="r35tb">body:has(#timeBar.show) #mapCtl{display:none!important}</style></head>
 <body>
 <canvas id="gl"></canvas>
 <canvas id="fx"></canvas>
@@ -386,7 +386,7 @@
     <button class="btn tog" id="focusBtn" title="Hide panels to see the whole globe">⛶<span class="long"> Hide panels</span></button>
   </div>
   <div id="timeBar" class="glass">
-    <div class="tbTop"><span>🛠 Dev · Showing <b id="simWhen"></b></span><span style="display:flex;gap:6px"><button class="btn mini" id="liveBtn">● Live</button><button class="btn mini" id="devLock" title="Lock developer mode">🔒 Lock</button></span></div>
+    <div class="tbTop"><span>🛠 Dev · Showing <b id="simWhen"></b></span><span style="display:flex;gap:6px"><button class="btn mini" id="liveBtn">● Live</button><button class="btn mini" id="devLock" title="Lock developer mode">🔒 Lock</button><button class="btn mini" id="tbClose" title="Close time travel" aria-label="Close time travel">✕</button></span></div>
     <div class="tbGrid">
       <span class="tbk">Back</span>
       <button class="btn mini" data-step="-1yr">−1 yr</button><button class="btn mini" data-step="-6mo">−6 mo</button><button class="btn mini" data-step="-1mo">−1 mo</button><button class="btn mini" data-step="-1wk">−1 wk</button>
@@ -1275,6 +1275,7 @@ $('devLock').onclick=()=>{ isDev=false; store.set('devkey',''); applyDev(); toas
 function checkDevHash(){ if (location.hash==='#dev'){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} openDevDlg(); } }
 addEventListener('hashchange',checkDevHash); setTimeout(checkDevHash,300);
 $('tBtn').onclick=()=>{ if (!isDev) return; const on=$('timeBar').classList.toggle('show'); if (on){ fillGoTo(); fillHolJump(); } layout(); };
+$('tbClose').onclick=()=>{ $('timeBar').classList.remove('show'); layout(); toast(traveling()?'⏱ Time travel stays on — tap ● Live in the panel (or ⏱) to go back to now':'⏱ Closed'); };
 $('namesBtn').onclick=()=>{ showNames=!showNames; store.set('names',showNames); $('namesBtn').classList.toggle('on',showNames); };
 $('namesBtn').classList.toggle('on',showNames);
 setInterval(()=>{ if ($('timeBar').classList.contains('show')) $('simWhen').textContent = simNow().toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:h12}); }, 250);
