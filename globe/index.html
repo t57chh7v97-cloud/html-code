@@ -5224,7 +5224,7 @@ async function openTravel(){ const y0=yearOf(simNow()), tg0=nthWeekday(y0,10,4,4
     <div class="seg" id="trDay" style="margin-top:8px;flex-wrap:wrap">${chips.map(([v,l])=>`<button data-v="${v}" class="${T.date===v?'on':''}">${l}</button>`).join('')}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><label class="setRow" style="margin:0"><b>Or pick any date</b><input type="date" id="trDate" value="${T.date}"></label><label class="setRow" style="margin:0"><b>Leaving at</b><input type="time" id="trTime" value="${T.time}"></label></div><div id="trOut"></div>`);
   const go=async()=>{ const q=$('trTo').value.trim(); if (!q || !current) return; const i=findPlace(q); if (i<0){ $('trOut').innerHTML='<p class="mut">Couldn’t find that place — try a bigger town nearby.</p>'; return; }
-    T.to=q; T.time=$('trTime').value||'09:00'; T.date=$('trDate').value||T.date; delete T.day; store.set('trip',T);
+    T.to=q; T.time=$('trTime').value||'09:00'; T.date=$('trDate').value||T.date; delete T.day; store.set('trip',{...T,at:Date.now()});
     $('trDay').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===T.date));
     const km=gcDist(current.lat,current.lon,P.lat[i],P.lon[i]), us=useUS(), dist=k=>us?`${Math.round(k*.6214).toLocaleString()} mi`:`${Math.round(k).toLocaleString()} km`;
     const dayDate=new Date(T.date+'T00:00:00Z'), dayOff=Math.round((dayDate-tgDate)/86400000), dow=dayDate.getUTCDay(), dayTxt=dayDate.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'});
@@ -6787,7 +6787,7 @@ async function nwsTick(){ if (!current || current.cc!=='US' || Date.now()-NWS_LA
 function nwsLine(now){ if (!current || current.cc!=='US' || !NWS.mine || !NWS.mine.length) return ''; const top=NWS.mine.slice().sort((a,b)=>['Extreme','Severe','Moderate','Minor'].indexOf(a.sev)-['Extreme','Severe','Moderate','Minor'].indexOf(b.sev))[0];
   return `<small class="evPin">⚠️ ${_sevIcon(top.sev)} <b>${esc(top.event)}</b> for ${esc(shortName(current))}${NWS.mine.length>1?` +${NWS.mine.length-1} more`:''} · <a href="#" id="r21Al">details</a></small>`; }
 async function openAlerts(){ showModal(`<h3>⚠️ Weather alerts</h3><div id="alOut" class="mut">Checking the National Weather Service…</div>`); if (!current) return;
-  const t=tripInfo(), spots=[[shortName(current),current.lat,current.lon]]; if (t){ const m=_along([current.lat,current.lon],[t.lat,t.lon],.5), ci=_nearCity(m[0],m[1],20000); spots.push([ci>=0?P.name[ci]+' (on the way)':'On the way',m[0],m[1]],[t.name,t.lat,t.lon]); }
+  const TT=store.get('trip',{}), t=(TT.at&&Date.now()-TT.at<2*864e5)?tripInfo():null, spots=[[shortName(current),current.lat,current.lon]]; if (t){ const m=_along([current.lat,current.lon],[t.lat,t.lon],.5), ci=_nearCity(m[0],m[1],20000); spots.push([ci>=0?P.name[ci]+' (on the way)':'On the way',m[0],m[1]],[t.name,t.lat,t.lon]); }
   if (current.cc!=='US'){ $('alOut').textContent='Official alerts come from the US National Weather Service, so they only work for places in the United States.'; return; }
   const res=await Promise.all(spots.map(s=>nwsAlerts(s[1],s[2]))); if (res.every(r=>r==null)){ $('alOut').textContent='Couldn’t reach the National Weather Service — weather alerts work on the GitHub site and in the iPhone app.'; return; }
   $('alOut').innerHTML=spots.map((s,i)=>{ const L=res[i]||[]; return `<h4 style="margin:10px 0 4px">📍 ${esc(s[0])}</h4>${L.length?L.map(a=>`<details class="advMsg" style="margin-top:4px"><summary>${_sevIcon(a.sev)} <b>${esc(a.event)}</b>${a.ends?` <small class="mut">until ${_fmtHM(new Date(a.ends))}</small>`:''}</summary><small>${esc(a.desc)}</small></details>`).join(''):'<div class="mut">✅ No alerts right now</div>'}`; }).join('')+`<p class="mut">From the National Weather Service. Updates every 10 minutes.</p>`; }
@@ -6809,7 +6809,7 @@ function openInMaps(){ const t=tripInfo(); if (!t) return _needTrip('🗺️ Ope
     <input id="mpA" maxlength="120" placeholder="e.g. 123 Main St (we add ${esc(t.name)})" value="${esc(T.addr||'')}" autocomplete="street-address" style="width:100%">
     <small class="mut" id="mpHint"></small>
     <a class="btn primary" id="mpApple" style="display:block;text-align:center;margin-top:8px" target="_blank" rel="noopener">🍎 Apple Maps</a><a class="btn" id="mpGoogle" style="display:block;text-align:center;margin-top:6px" target="_blank" rel="noopener">🗺️ Google Maps</a><a class="btn" id="mpWaze" style="display:block;text-align:center;margin-top:6px" target="_blank" rel="noopener">🚙 Waze</a>`);
-  const set=()=>{ const a=$('mpA').value.trim(), T2=store.get('trip',{}); T2.addr=a; store.set('trip',T2); const ll=`${t.lat},${t.lon}`, q=encodeURIComponent(a+(a && !new RegExp(t.town,'i').test(a)?', '+t.name:''));
+  const set=()=>{ const a=$('mpA').value.trim(), T2=store.get('trip',{}); T2.addr=a; store.set('trip',{...T2,at:Date.now()}); const ll=`${t.lat},${t.lon}`, q=encodeURIComponent(a+(a && !new RegExp(t.town,'i').test(a)?', '+t.name:''));
     $('mpApple').href=a?`https://maps.apple.com/?daddr=${q}&dirflg=d`:`https://maps.apple.com/?daddr=${ll}&dirflg=d`; $('mpGoogle').href=a?`https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=driving`:`https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving`; $('mpWaze').href=a?`https://waze.com/ul?q=${q}&navigate=yes`:`https://waze.com/ul?ll=${ll}&navigate=yes`;
     $('mpHint').textContent=a?`✅ Going to: ${a}${a && !new RegExp(t.town,'i').test(a)?', '+t.name:''}`:'⚠️ No address yet — it will go to the middle of '+t.name+'.'; };
   $('mpA').oninput=set; set(); }
@@ -8017,8 +8017,9 @@ if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window._
 try{ new MutationObserver(()=>document.body.classList.toggle('tbOpen',$('timeBar').classList.contains('show'))).observe($('timeBar'),{attributes:true,attributeFilter:['class']}); }catch(e){}
 
 // dev mode: show JavaScript errors on screen so phone-only bugs can be reported with a screenshot
-addEventListener('error',e=>{ try{ if (isDev) toast('⚠️ Error: '+(e.message||e)+' (line '+(e.lineno||'?')+')'); }catch(_){} });
-addEventListener('unhandledrejection',e=>{ try{ if (isDev) toast('⚠️ Error: '+((e.reason&&e.reason.message)||e.reason)); }catch(_){} });
+function devErr(msg){ try{ if (!isDev) return; let b=$('devErrBox'); if (!b){ b=document.createElement('div'); b.id='devErrBox'; b.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;background:#3a0b10;border:1px solid #ff6b6b;color:#fff;border-radius:12px;padding:10px 12px;font:12px ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;max-height:30vh;overflow:auto'; b.onclick=()=>b.remove(); document.body.appendChild(b); } b.textContent='⚠️ '+msg+'\n(tap to hide · screenshot this for Claude)'; }catch(_){} }
+addEventListener('error',e=>devErr('Line '+(e.lineno||'?')+':'+(e.colno||'?')+' — '+(e.message||e)+(e.error&&e.error.stack?'\n'+String(e.error.stack).split('\n').slice(0,4).join('\n'):'')));
+addEventListener('unhandledrejection',e=>devErr('Promise — '+((e.reason&&e.reason.message)||e.reason)+(e.reason&&e.reason.stack?'\n'+String(e.reason.stack).split('\n').slice(0,4).join('\n'):'')));
 
 var _zAxis=new THREE.Vector3(0,0,1); EXTRAS_READY=true;
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) window.__x={ISS,issNextPass,issAt,sunAt,sunState,get current(){return current;},GAME,LAYERS,SET,layerNote,noteFor};
