@@ -1276,7 +1276,7 @@ $('devLock').onclick=()=>{ isDev=false; store.set('devkey',''); applyDev(); toas
 function checkDevHash(){ if (location.hash==='#dev'){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} openDevDlg(); } }
 addEventListener('hashchange',checkDevHash); setTimeout(checkDevHash,300);
 $('tBtn').onclick=()=>{ if (!isDev) return; const on=$('timeBar').classList.toggle('show'); if (on){ fillGoTo(); fillHolJump(); } layout(); };
-function tbCloseNow(e){ if (e){ e.preventDefault(); e.stopPropagation(); } $('timeBar').classList.remove('show'); document.body.classList.remove('tbOpen'); setTimeout(()=>{ try{ layout(); }catch(err){} try{ toast(traveling()?'⏱ Panel closed — time travel is still on. Tap ⏱ to open it again or ● Live to go back to now.':'⏱ Closed'); }catch(err){} },0); }
+function tbCloseNow(e){ r36Shield(); if (e){ e.preventDefault(); e.stopPropagation(); } $('timeBar').classList.remove('show'); document.body.classList.remove('tbOpen'); setTimeout(()=>{ try{ layout(); }catch(err){} try{ toast(traveling()?'⏱ Panel closed — time travel is still on. Tap ⏱ to open it again or ● Live to go back to now.':'⏱ Closed'); }catch(err){} },0); }
 ['tbClose','tbClose2'].forEach(id=>{ const b=$(id); b.addEventListener('click',tbCloseNow); b.addEventListener('touchend',tbCloseNow,{passive:false}); });
 $('namesBtn').onclick=()=>{ showNames=!showNames; store.set('names',showNames); $('namesBtn').classList.toggle('on',showNames); };
 $('namesBtn').classList.toggle('on',showNames);
@@ -2752,7 +2752,7 @@ $('musicOff').onclick=()=>musicStop();
 let musicFor=null;
 function syncMusicButton(){ const mt=musicTheme(), has=!!mt && Chip.has(mt); $('musicBtn').style.display = has ? '' : 'none';
   if (mt!==musicFor){ musicFor=mt; if (musicOn) musicStop(); $('musicMenu').classList.remove('show'); Chip.setTheme(mt); } }
-$('santaBack').onclick=()=>exitSantaCam();
+$('santaBack').onclick=()=>{ r36Shield(); exitSantaCam(); };
 $('santaCard').addEventListener('click',e=>{ if (e.target.closest('#santaZoom,#scCk button,#scCk a') || Date.now()-(window._scBtnAt||0)<800) return; const c=$('santaCard').classList.toggle('compact'); $('santaCard').dataset.manual=1; store.set('scCompact',c); layout(); });
 $('focusBtn').onclick=()=>{ const on=document.body.classList.toggle('focus'); $('focusBtn').classList.toggle('on',on); $('focusBtn').innerHTML = on ? '👁<span class="long"> Show panels</span>' : '⛶<span class="long"> Hide panels</span>';
   if (on){ $('layerMenu').classList.remove('show'); $('musicMenu').classList.remove('show'); } layout(); };
@@ -7243,7 +7243,7 @@ function streamerBar(now){ const bar=$('stBar'); if (!bar) return; const live=ty
     bar.innerHTML=`<div class="stBig">🎅 Santa is ${santa.status==='at'?'in':'flying near'} <b>${esc(st?st[0]:'the North Pole')}</b>${c?`, ${esc(c)}`:''}</div><div class="stRow"><span>🎁 ${big(santa.presents||0)}</span><span>🍪 ${big(h*2)}</span><span>🚀 ${S.kmh?big(useUS()?S.kmh*.6214:S.kmh)+(useUS()?' mph':' km/h'):'stopped'}</span>${nx?`<span>➡️ ${esc(nx[0])}</span>`:''}${MERRY[c]?`<span>🌐 ${MERRY[c]}</span>`:''}</div>`; }
   else if (santa.done) bar.innerHTML=`<div class="stBig">🏁 Santa made it home — Merry Christmas! 🎄</div>`;
   else { const to=npTakeoff(), ms=to?to-now:0; bar.innerHTML=`<div class="stBig">🛷 Santa takes off in <b>${ms>0?(ms>864e5?Math.floor(ms/864e5)+'d ':'')+fmtCountdown(ms%864e5):'moments'}</b></div><div class="stRow"><span>🎅 ${npSeason(now)?esc(npStatus(now).S):'Getting ready at the North Pole'}</span></div>`; } }
-function toggleStreamer(on){ on=on==null?!document.body.classList.contains('streamer'):on; document.body.classList.toggle('streamer',on); closeModal();
+function toggleStreamer(on){ on=on==null?!document.body.classList.contains('streamer'):on; if (!on) r36Shield(); document.body.classList.toggle('streamer',on); closeModal();
   if (on){ if (!$('stBar')){ const d=document.createElement('div'); d.id='stBar'; document.body.appendChild(d); const x=document.createElement('button'); x.id='stExit'; x.textContent='✕'; x.title='Exit streamer mode'; x.onclick=()=>toggleStreamer(false); document.body.appendChild(x); } streamerBar(simNow()); toast('📺 Streamer mode — tap ✕ in the corner to exit'); }
   else { ['stBar','stExit'].forEach(id=>$(id)&&$(id).remove()); } setTimeout(()=>{ try{ layout(); }catch(e){} },50); }
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -7286,7 +7286,7 @@ function openReplay(){ if (!(santa.done||santa.on)){ showModal(`<h3>🎬 Santa�
 function startReplay(){ closeModal(); if (mode!=='globe') setMode('globe'); REPLAY={on:true,t0:performance.now(),dur:120000,last:-1}; document.body.classList.add('streamer');
   if (!$('stBar')){ const d=document.createElement('div'); d.id='stBar'; document.body.appendChild(d); } if (!$('stExit')){ const x=document.createElement('button'); x.id='stExit'; x.textContent='✕'; x.onclick=stopReplay; document.body.appendChild(x); } else $('stExit').onclick=stopReplay;
   if (!REPLAY.pts){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3),3)); REPLAY.pts=new THREE.Points(g,new THREE.PointsMaterial({size:40,sizeAttenuation:false,map:emojiTex('🛷','#ff4d4d'),transparent:true,depthWrite:false})); REPLAY.pts.frustumCulled=false; REPLAY.pts.renderOrder=7; G.frame.add(REPLAY.pts); } REPLAY.pts.visible=true; }
-function stopReplay(){ REPLAY.on=false; if (REPLAY.pts) REPLAY.pts.visible=false; document.body.classList.remove('streamer'); ['stBar','stExit'].forEach(id=>$(id)&&$(id).remove()); }
+function stopReplay(){ r36Shield(); REPLAY.on=false; if (REPLAY.pts) REPLAY.pts.visible=false; document.body.classList.remove('streamer'); ['stBar','stExit'].forEach(id=>$(id)&&$(id).remove()); }
 function replayTick(){ if (!REPLAY.on) return; const f=Math.min(1,(performance.now()-REPLAY.t0)/REPLAY.dur), end=ROUTE[ROUTE.length-1][4], st0=ROUTE[0][5], tt=st0+f*(end-st0); let i=0; while (i<ROUTE.length-2 && ROUTE[i+1][4]<=tt) i++;
   const a=ROUTE[i], b=ROUTE[i+1]||a, u=Math.max(0,Math.min(1,(tt-a[5])/Math.max(1,b[4]-a[5]))), p=_along([a[2],a[3]],[b[2],b[3]],u), v=llToEcef(p[0],p[1]).multiplyScalar(1.01);
   REPLAY.pts.geometry.attributes.position.array.set([v.x,v.y,v.z]); REPLAY.pts.geometry.attributes.position.needsUpdate=true; const step=Math.floor(f*40); if (step!==REPLAY.last){ REPLAY.last=step; flyToLL(p[0],p[1],2.1); }
@@ -7867,7 +7867,7 @@ openXmHub=function(cat,q){ const H=xmHub(), all=r32All(), S=store.get('xmSeen',{
 function toggleEveMode(on){ on=on==null?!document.body.classList.contains('eveMode'):on; document.body.classList.toggle('eveMode',on); closeModal();
   if (on&&!$('eveBar')){ document.body.insertAdjacentHTML('beforeend',`<div id="eveBar"><button data-ev="away">📍<small>How far</small></button><button data-ev="fam">🧑‍🤝‍🧑<small>Family</small></button><button data-ev="guess">🗳️<small>Guess</small></button><button data-ev="cam">🛰️<small>Sleigh cam</small></button><button data-ev="hub">🎄<small>More</small></button><button data-ev="x">✕<small>Exit</small></button></div>`);
     document.querySelectorAll('#eveBar [data-ev]').forEach(b=>b.onclick=()=>({away:openAway,fam:openFamily,guess:openGuessNext,cam:openAngles,hub:()=>openXmHub(),x:()=>toggleEveMode(false)})[b.dataset.ev]()); }
-  if (!on) $('eveBar')&&$('eveBar').remove(); if (on) toast('🎄 Christmas Eve mode — tap ✕ Exit at the top to leave'); setTimeout(()=>{ try{ layout(); }catch(e){} },50); }
+  if (!on){ r36Shield(); $('eveBar')&&$('eveBar').remove(); } if (on) toast('🎄 Christmas Eve mode — tap ✕ Exit at the top to leave'); setTimeout(()=>{ try{ layout(); }catch(e){} },50); }
 document.head.insertAdjacentHTML('beforeend',`<style>body.eveMode #top,body.eveMode #card,body.eveMode #mapCtl,body.eveMode #legend,body.eveMode #musicCard,body.eveMode #glance,body.eveMode #timeBar{display:none!important}
  #eveBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:9;display:flex;gap:4px;background:rgba(10,16,32,.82);border:1px solid rgba(255,211,107,.45);border-radius:16px;padding:5px;backdrop-filter:blur(8px)}
  body.santa-cam #eveBar{display:none} body.eveMode.santa-cam #top{display:flex!important} #eveBar button{background:none;border:0;color:#fff;font-size:20px;display:flex;flex-direction:column;align-items:center;padding:4px 7px;border-radius:10px;cursor:pointer} #eveBar button small{font-size:10px;opacity:.8;margin-top:1px} #eveBar button:hover{background:rgba(255,255,255,.1)}
@@ -7891,7 +7891,7 @@ function r32Angle(key){ if (!santa.on){ toast('🛰️ Sleigh cam works while Sa
     santaSwoop={t0:performance.now(),dur:1300,from:camS.position.clone().sub(T),to:R32_ANG[key][1](f,r,u,k)}; R32.ang=key; document.querySelectorAll('#angBar button').forEach(b=>b.classList.toggle('on',b.dataset.ang===key)); };
   if (!santaCam){ closeModal(); enterSantaCam(); setTimeout(go,2300); } else go(); }
 function openAngles(){ closeModal(); r32Angle(R32.ang||'behind'); }
-document.body.insertAdjacentHTML('beforeend',`<div id="angBar"><button id="angExit" style="background:rgba(255,211,107,.3)">🌍 Back</button>${Object.entries(R32_ANG).map(([k,v])=>`<button data-ang="${k}">${v[0]}</button>`).join('')}</div>`); document.querySelectorAll('#angBar button[data-ang]').forEach(b=>b.onclick=()=>r32Angle(b.dataset.ang)); $('angExit').onclick=()=>exitSantaCam();
+document.body.insertAdjacentHTML('beforeend',`<div id="angBar"><button id="angExit" style="background:rgba(255,211,107,.3)">🌍 Back</button>${Object.entries(R32_ANG).map(([k,v])=>`<button data-ang="${k}">${v[0]}</button>`).join('')}</div>`); document.querySelectorAll('#angBar button[data-ang]').forEach(b=>b.onclick=()=>r32Angle(b.dataset.ang)); $('angExit').onclick=()=>{ r36Shield(); exitSantaCam(); };
 
 // ---------- 📈 presents per minute
 function openPpm(){ const y=santa.y||lpYear(simNow()), T0=routeT0(y), end=ROUTE[ROUTE.length-1][4], B=60*30, n=Math.ceil(end/B)+1, v=new Array(n).fill(0); for (let i=1;i<ROUTE.length;i++){ const b=Math.floor(ROUTE[i][4]/B); v[b]+=(ROUTE[i][6]-ROUTE[i-1][6])/30; }
@@ -8020,6 +8020,10 @@ try{ new MutationObserver(()=>document.body.classList.toggle('tbOpen',$('timeBar
 function devErr(msg){ try{ if (!isDev) return; let b=$('devErrBox'); if (!b){ b=document.createElement('div'); b.id='devErrBox'; b.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;background:#3a0b10;border:1px solid #ff6b6b;color:#fff;border-radius:12px;padding:10px 12px;font:12px ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;max-height:30vh;overflow:auto'; b.onclick=()=>b.remove(); document.body.appendChild(b); } b.textContent='⚠️ '+msg+'\n(tap to hide · screenshot this for Claude)'; }catch(_){} }
 addEventListener('error',e=>/ResizeObserver loop/.test(e.message||'')||devErr('Line '+(e.lineno||'?')+':'+(e.colno||'?')+' — '+(e.message||e)+(e.error&&e.error.stack?'\n'+String(e.error.stack).split('\n').slice(0,4).join('\n'):'')));
 addEventListener('unhandledrejection',e=>devErr('Promise — '+((e.reason&&e.reason.message)||e.reason)+(e.reason&&e.reason.stack?'\n'+String(e.reason.stack).split('\n').slice(0,4).join('\n'):'')));
+
+// a tap on a button that disappears (✕ Exit, Back…) must not fall through to the globe and move your pin
+var R36_SHIELD=0; function r36Shield(ms){ R36_SHIELD=performance.now()+(ms||600); }
+['pointerup','click','touchend','mouseup'].forEach(ev=>document.addEventListener(ev,e=>{ if (performance.now()<R36_SHIELD && e.target===renderer.domElement){ e.stopPropagation(); e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); } },true));
 
 var _zAxis=new THREE.Vector3(0,0,1); EXTRAS_READY=true;
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) window.__x={ISS,issNextPass,issAt,sunAt,sunState,get current(){return current;},GAME,LAYERS,SET,layerNote,noteFor};
