@@ -8010,7 +8010,7 @@ if (store.get('liteMode',false)) setTimeout(r34ApplyLite,500);
 // ---------- wiring
 var _lt34=layersTick; layersTick=function(now,M){ _lt34(now,M); r34LiveTick(); };
 var _xm34=xmHub; xmHub=function(){ const H=_xm34(); H[1][2].splice(1,0,['🔠',store.get('bigText',false)?'Big text (on)':'Big text Santa card',()=>toggleBigText()],['🪶',store.get('liteMode',false)?'Lite mode (on)':'Lite mode (faster)',()=>toggleLite()],['🔴',store.get('liveBanner',true)?'Live stream banner (on)':'Live stream banner (off)',()=>{ store.set('liveBanner',!store.get('liveBanner',true)); closeModal(); toast(store.get('liveBanner',true)?'🔴 The live stream banner shows while Santa flies':'Live stream banner off'); }]); return H; };
-R33_PICKS[1][1].push('Big text Santa card','Lite mode (faster)'); R33_PICKS[2][1].push('Big text Santa card','Lite mode (faster)');
+R33_PICKS[1][1].push('Big text Santa card','Lite mode (faster)'); R33_PICKS[2][1].push('Santa’s postcards','Santa cam: every continent','Big text Santa card','Lite mode (faster)');
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {toggleBigText,toggleLite});
 
 // time travel panel open → hide zoom buttons (a class instead of :has(), which is slow on iPhone)
