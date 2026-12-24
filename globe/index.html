@@ -7870,7 +7870,7 @@ function toggleEveMode(on){ on=on==null?!document.body.classList.contains('eveMo
   if (!on) $('eveBar')&&$('eveBar').remove(); if (on) toast('🎄 Christmas Eve mode — tap ✕ Exit at the top to leave'); setTimeout(()=>{ try{ layout(); }catch(e){} },50); }
 document.head.insertAdjacentHTML('beforeend',`<style>body.eveMode #top,body.eveMode #card,body.eveMode #mapCtl,body.eveMode #legend,body.eveMode #musicCard,body.eveMode #glance,body.eveMode #timeBar{display:none!important}
  #eveBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:9;display:flex;gap:4px;background:rgba(10,16,32,.82);border:1px solid rgba(255,211,107,.45);border-radius:16px;padding:5px;backdrop-filter:blur(8px)}
- body.santa-cam #eveBar{display:none} #eveBar button{background:none;border:0;color:#fff;font-size:20px;display:flex;flex-direction:column;align-items:center;padding:4px 7px;border-radius:10px;cursor:pointer} #eveBar button small{font-size:10px;opacity:.8;margin-top:1px} #eveBar button:hover{background:rgba(255,255,255,.1)}
+ body.santa-cam #eveBar{display:none} body.eveMode.santa-cam #top{display:flex!important} #eveBar button{background:none;border:0;color:#fff;font-size:20px;display:flex;flex-direction:column;align-items:center;padding:4px 7px;border-radius:10px;cursor:pointer} #eveBar button small{font-size:10px;opacity:.8;margin-top:1px} #eveBar button:hover{background:rgba(255,255,255,.1)}
  #angBar{position:fixed;left:8px;top:38%;flex-direction:column;z-index:12;display:none;gap:4px;background:rgba(10,16,32,.85);border-radius:14px;padding:5px} body.santa-cam #angBar{display:flex}
  #angBar button{background:none;border:0;color:#fff;font:600 12px system-ui;padding:6px 8px;border-radius:9px;cursor:pointer} #angBar button.on{background:rgba(255,211,107,.25)}</style>`);
 function eveLine(now){ if (!current||theme!=='christmas'||!santa.on||document.body.classList.contains('eveMode')) return ''; return `<small>🎄 <a href="#" id="r32Eve">Christmas Eve mode</a> — just Santa, no clutter</small>`; }
@@ -7891,7 +7891,7 @@ function r32Angle(key){ if (!santa.on){ toast('🛰️ Sleigh cam works while Sa
     santaSwoop={t0:performance.now(),dur:1300,from:camS.position.clone().sub(T),to:R32_ANG[key][1](f,r,u,k)}; R32.ang=key; document.querySelectorAll('#angBar button').forEach(b=>b.classList.toggle('on',b.dataset.ang===key)); };
   if (!santaCam){ closeModal(); enterSantaCam(); setTimeout(go,2300); } else go(); }
 function openAngles(){ closeModal(); r32Angle(R32.ang||'behind'); }
-document.body.insertAdjacentHTML('beforeend',`<div id="angBar">${Object.entries(R32_ANG).map(([k,v])=>`<button data-ang="${k}">${v[0]}</button>`).join('')}</div>`); document.querySelectorAll('#angBar button').forEach(b=>b.onclick=()=>r32Angle(b.dataset.ang));
+document.body.insertAdjacentHTML('beforeend',`<div id="angBar"><button id="angExit" style="background:rgba(255,211,107,.3)">🌍 Back</button>${Object.entries(R32_ANG).map(([k,v])=>`<button data-ang="${k}">${v[0]}</button>`).join('')}</div>`); document.querySelectorAll('#angBar button[data-ang]').forEach(b=>b.onclick=()=>r32Angle(b.dataset.ang)); $('angExit').onclick=()=>exitSantaCam();
 
 // ---------- 📈 presents per minute
 function openPpm(){ const y=santa.y||lpYear(simNow()), T0=routeT0(y), end=ROUTE[ROUTE.length-1][4], B=60*30, n=Math.ceil(end/B)+1, v=new Array(n).fill(0); for (let i=1;i<ROUTE.length;i++){ const b=Math.floor(ROUTE[i][4]/B); v[b]+=(ROUTE[i][6]-ROUTE[i-1][6])/30; }
