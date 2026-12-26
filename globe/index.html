@@ -8023,6 +8023,77 @@ addEventListener('unhandledrejection',e=>devErr('Promise — '+((e.reason&&e.rea
 var R36_SHIELD=0; function r36Shield(ms){ R36_SHIELD=performance.now()+(ms||600); }
 ['pointerup','click','touchend','mouseup'].forEach(ev=>document.addEventListener(ev,e=>{ if (performance.now()<R36_SHIELD && e.target===renderer.domElement){ e.stopPropagation(); e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); } },true));
 
+/* =========================================================
+   ROUND 37 — 🎁 Wrapped: your year in the app, as tap-through stories (like Spotify / YouTube)
+   ========================================================= */
+function r37Year(){ const lp=localParts(simNow(),current); return lp.month===0?lp.year-1:lp.year; }
+function r37Data(){ const y=r37Year(), g=(k,d)=>store.get(k,d), yr=(k)=>{ const v=g(k,{}); return v[y]; };
+  const places=(yr('placesSeen')||[]), home=g('home',null)||g('last',null)||current; let far=0, farK=null;
+  places.forEach(k=>{ const [la,lo]=k.split(',').map(Number); if (home&&isFinite(la)){ const d=gcDist(home.lat,home.lon,la,lo); if (d>far){ far=d; farK=[la,lo]; } } });
+  let farName=''; if (farK&&P.ready){ let bi=-1, bd=1e9; for (let i=0;i<P.n;i+=3){ if (P.pop[i]<50000) continue; const d=Math.abs(P.lat[i]-farK[0])+Math.abs(P.lon[i]-farK[1]); if (d<bd){ bd=d; bi=i; } } if (bi>=0&&bd<4){ const L=placeLabel(bi); farName=L[0]+(L[1]?', '+L[1]:''); } }
+  const cb=(yr('candyBag')||{}).bag||{}, topCandy=Object.entries(cb).sort((a,b)=>b[1]-a[1])[0], CT=(typeof CANDY_TYPES!=='undefined'?CANDY_TYPES:[]).find(c=>topCandy&&c[0]===topCandy[0]);
+  const nd=g('niceDays',{}), cnt={}; Object.entries(nd).forEach(([k,a])=>{ if (k.startsWith(y+'-')) (a||[]).forEach(t=>{ cnt[t]=(cnt[t]||0)+1; }); }); const topAct=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const cam=yr('santaCam'), L=g('letter',null);
+  let nice=0; try{ for (let d=1;d<=24;d++) if ((nd[y+'-'+d]||[]).length>=3) nice++; }catch(e){}
+  return { y, places:places.length, far:Math.round(far*(useUS()?.6214:1)), farName, unit:useUS()?'miles':'km',
+    holidays:(yr('holSeen')||[]), candy:((yr('candy')||{}).n)||0, topCandy:CT?[CT[1],CT[2],topCandy[1]]:null, turkeys:(yr('turkeys')||[]).length, eggs:(yr('eggs')||[]).length,
+    letter:!!(L&&L.sent), camAt:cam&&cam.at, camImg:cam&&cam.img, elves:(yr('elfFound')||[]).length+(yr('elfGlobe')||[]).length, puzzles:Object.keys(g('puzzles',{})).filter(k=>k.startsWith(y+'-')).length,
+    nice, sleeps:Object.keys(yr('sleeps')||{}).length, postcards:(yr('postcards')||[]).length, stickers:Object.keys(yr('stickers')||{}).length, conts:Object.keys(yr('contCards')||{}).length,
+    advent:(yr('advent')||[]).length, ach:Object.keys(g('ach',{})).length, race:g('raceBest',0), delivered:g('delivered',0), wish:!!yr('wishStar'), presents:(()=>{ const v=yr('presents'); return Array.isArray(v)?v.length:v?1:0; })(),
+    topAct, nick:g('nick','')||(L&&L.name)||'' }; }
+function r37Persona(D){ const sc=[['🎅','Santa Super-Tracker','You followed the big guy all night long.',D.postcards+D.stickers*2+D.conts*10+(D.camAt?20:0)],['🌍','Globe Trotter','You explored more of the world than most people do in a lifetime.',D.places/3],['🎃','Candy Collector','Your trick-or-treat bag was overflowing.',D.candy/4],['🧝','Elf Detective','No elf could hide from you.',D.elves*8+D.puzzles*4],['🎉','Holiday Hero','You celebrated everything!',D.holidays.length*6],['😇','Nice-List Legend','Santa had no doubts about you.',D.nice*5+(D.letter?10:0)]];
+  return sc.sort((a,b)=>b[3]-a[3])[0]; }
+function openWrapped(){ const D=r37Data(), big=n=>Math.round(n).toLocaleString('en-US'), Pz=r37Persona(D);
+  const S=[]; const add=(bg,html,fx)=>S.push({bg,html,fx});
+  add('linear-gradient(160deg,#ff3d7f,#7a2bff)',`<div class="wSm">Where &amp; When</div><div class="wHuge">Your ${D.y}<br>Wrapped</div><div class="wEm">🌍🎁✨</div><div class="wSm">${D.nick?esc(D.nick)+', let’s':'Let’s'} look back at your year.</div>`,'celebrate');
+  if (D.places) add('linear-gradient(160deg,#00b4d8,#023e8a)',`<div class="wSm">This year you explored</div><div class="wNum" data-n="${D.places}">0</div><div class="wMid">places on the globe 🗺️</div>${D.far?`<div class="wSm" style="margin-top:22px">Your farthest trip: <b>${big(D.far)} ${D.unit}</b> from home${D.farName?`<br>— near <b>${esc(D.farName)}</b>`:''}</div>`:''}`);
+  if (D.holidays.length) add('linear-gradient(160deg,#ffb703,#fb5607)',`<div class="wSm">You celebrated</div><div class="wNum" data-n="${D.holidays.length}">0</div><div class="wMid">holidays</div><div class="wEm" style="font-size:34px;line-height:1.5">${D.holidays.map(k=>HOL[k]?HOL[k].icon:'').join(' ')}</div>`);
+  if (D.candy||D.turkeys) add('linear-gradient(160deg,#ff7b00,#3c096c)',`${D.candy?`<div class="wSm">On Halloween you collected</div><div class="wNum" data-n="${D.candy}">0</div><div class="wMid">pieces of candy 🍬</div>${D.topCandy?`<div class="wSm">Most of it was ${D.topCandy[0]} <b>${esc(D.topCandy[1])}</b> (${D.topCandy[2]})</div>`:''}`:''}${D.turkeys?`<div class="wSm" style="margin-top:26px">And on Thanksgiving you found</div><div class="wMid" style="font-size:44px">🦃 ${D.turkeys} turkeys</div>`:''}`);
+  const xm=[['🧝',D.elves,'elves found'],['🧩',D.puzzles,'puzzles solved'],['😇',D.nice,'nice days'],['🌙',D.sleeps,'sleep stickers'],['📅',D.advent,'advent doors opened']].filter(x=>x[1]>0);
+  if (xm.length||D.letter) add('linear-gradient(160deg,#c1121f,#13502f)',`<div class="wSm">Your December 🎄</div>${D.letter?`<div class="wMid" style="margin:14px 0">✉️ You wrote to Santa — and he wrote back!</div>`:''}<div class="wGrid">${xm.map(x=>`<div><div class="wE2">${x[0]}</div><div class="wN2" data-n="${x[1]}">0</div><div class="wL2">${x[2]}</div></div>`).join('')}</div>`);
+  if (D.camAt||D.postcards||D.stickers) add('linear-gradient(160deg,#0b1d4a,#7a0f1c)',`<div class="wSm">On Christmas Eve 🛷</div>${D.camAt?`<div class="wMid">Santa reached your town at</div><div class="wHuge" style="font-size:64px">${new Date(D.camAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:current&&current.tz||undefined})}</div>${D.camImg?`<img src="${D.camImg}" class="wImg" alt="Santa cam">`:''}`:''}${D.postcards?`<div class="wSm" style="margin-top:12px">You tracked him through <b>${D.postcards}</b> countries 📮${D.conts?` and <b>${D.conts}</b> continents 📸`:''}</div>`:''}`,'celebrate');
+  if (D.topAct.length) add('linear-gradient(160deg,#2b9348,#007f5f)',`<div class="wSm">Your top activities</div><ol class="wList">${D.topAct.map(([t,n],i)=>`<li><span class="wRank">${i+1}</span>${esc(t)}<small>${n} day${n===1?'':'s'}</small></li>`).join('')}</ol>`);
+  const games=[['🏅',D.ach,'achievements'],['🎁',D.delivered,'presents you dropped as Santa'],['🏁',D.race,'presents in your best Race Santa']].filter(x=>x[1]>0);
+  if (games.length) add('linear-gradient(160deg,#7209b7,#3a0ca3)',`<div class="wSm">Game time 🎮</div><div class="wGrid">${games.map(x=>`<div><div class="wE2">${x[0]}</div><div class="wN2" data-n="${x[1]}">0</div><div class="wL2">${x[2]}</div></div>`).join('')}</div>`);
+  add('linear-gradient(160deg,#f72585,#4361ee)',`<div class="wSm">Your ${D.y} personality is…</div><div class="wEm" style="font-size:96px">${Pz[0]}</div><div class="wHuge" style="font-size:44px">${Pz[1]}</div><div class="wMid">${Pz[2]}</div>`,'celebrate');
+  add('linear-gradient(160deg,#111,#2b2d42)',`<canvas id="wCard" width="720" height="1180"></canvas><div class="wBtns"><button class="btn primary" id="wShare">Share my Wrapped</button><button class="btn" id="wAgain">Watch again</button></div>`);
+  let i=0, t0=0, raf=0, paused=false; const DUR=6500;
+  const el=document.createElement('div'); el.id='wrapped'; el.innerHTML=`<div class="wBars">${S.map(()=>'<div><i></i></div>').join('')}</div><button class="wX" aria-label="Close">✕</button><div class="wSlide"></div><div class="wTapL"></div><div class="wTapR"></div>`; document.body.appendChild(el);
+  const slide=el.querySelector('.wSlide'), bars=[...el.querySelectorAll('.wBars i')];
+  const show=k=>{ i=Math.max(0,Math.min(S.length-1,k)); const s=S[i]; el.style.background=s.bg; slide.innerHTML=s.html; slide.classList.remove('in'); void slide.offsetWidth; slide.classList.add('in'); bars.forEach((b,j)=>b.style.width=j<i?'100%':'0%'); t0=performance.now();
+    slide.querySelectorAll('[data-n]').forEach(n=>{ const target=+n.dataset.n, st=performance.now(); const step=()=>{ const f=Math.min(1,(performance.now()-st)/1400), e=1-Math.pow(1-f,3); n.textContent=big(target*e); if (f<1) requestAnimationFrame(step); }; step(); });
+    try{ if (s.fx==='celebrate') fx.celebrate(2200); sfx('pop'); }catch(e){} if (i===S.length-1) drawCard(); };
+  const loop=()=>{ if (!document.getElementById('wrapped')) return; if (!paused && i<S.length-1){ const f=(performance.now()-t0)/DUR; bars[i].style.width=Math.min(100,f*100)+'%'; if (f>=1) show(i+1); } raf=requestAnimationFrame(loop); };
+  const close=()=>{ cancelAnimationFrame(raf); el.remove(); try{ r36Shield(); }catch(e){} };
+  el.querySelector('.wX').onclick=close; el.querySelector('.wTapL').onclick=()=>show(i-1); el.querySelector('.wTapR').onclick=()=>show(i+1);
+  el.addEventListener('pointerdown',e=>{ if (e.target.closest('button,canvas')) return; paused=true; }); el.addEventListener('pointerup',()=>{ paused=false; t0=performance.now()-((parseFloat(bars[i].style.width)||0)/100)*DUR; });
+  function drawCard(){ const c=$('wCard'); if (!c) return; const x=c.getContext('2d'), W=720, H=1180, gr=x.createLinearGradient(0,0,W,H); gr.addColorStop(0,'#ff3d7f'); gr.addColorStop(.5,'#7a2bff'); gr.addColorStop(1,'#00b4d8'); x.fillStyle=gr; x.fillRect(0,0,W,H);
+    const r=_rng(D.y); for (let k=0;k<90;k++){ x.fillStyle=`rgba(255,255,255,${.15+r()*.5})`; x.beginPath(); x.arc(r()*W,r()*H,r()*3,0,7); x.fill(); }
+    x.fillStyle='rgba(0,0,0,.28)'; x.fillRect(40,40,W-80,H-80); x.textAlign='center'; x.fillStyle='#fff'; x.font='bold 34px system-ui'; x.fillText('WHERE & WHEN',W/2,110); x.font='900 58px system-ui'; x.fillText(`MY ${D.y} WRAPPED`,W/2,196);
+    x.font='120px serif'; x.fillText(Pz[0],W/2,350); x.font='800 44px system-ui'; x.fillStyle='#ffd36b'; x.fillText(Pz[1],W/2,420);
+    const rows=[['🗺️',D.places,'places explored'],['🎉',D.holidays.length,'holidays celebrated'],['🍬',D.candy,'Halloween candies'],['🧝',D.elves,'elves found'],['📮',D.postcards,'countries with Santa'],['🧩',D.puzzles,'puzzles solved'],['😇',D.nice,'nice days'],['🏅',D.ach,'achievements']].filter(r=>r[1]>0).slice(0,6);
+    rows.forEach((rw,k)=>{ const cx=k%2?W*.73:W*.27, cy=520+Math.floor(k/2)*170; x.font='54px serif'; x.fillStyle='#fff'; x.fillText(rw[0],cx,cy); x.font='900 56px system-ui'; x.fillText(big(rw[1]),cx,cy+64); x.font='26px system-ui'; x.fillStyle='rgba(255,255,255,.85)'; x.fillText(rw[2],cx,cy+100); });
+    if (!rows.length){ x.font='32px system-ui'; x.fillStyle='#fff'; x.fillText('Use the app more next year to fill this up!',W/2,640); }
+    x.font='bold 28px system-ui'; x.fillStyle='#fff'; x.fillText(D.nick?`${D.nick} · ${current?shortName(current):''}`:(current?shortName(current):''),W/2,H-110); x.font='24px system-ui'; x.fillStyle='rgba(255,255,255,.75)'; x.fillText('🌍 Where & When — Live Globe',W/2,H-70);
+    $('wShare').onclick=()=>_canvasShare(c,`my-${D.y}-wrapped.png`,`My ${D.y} Wrapped`); $('wAgain').onclick=()=>show(0); }
+  show(0); loop(); }
+document.head.insertAdjacentHTML('beforeend',`<style>#wrapped{position:fixed;inset:0;z-index:1000;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;transition:background .6s;font-family:'Space Grotesk',system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+ #wrapped .wBars{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:52px;display:flex;gap:4px;z-index:3} #wrapped .wBars div{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden} #wrapped .wBars i{display:block;height:100%;width:0;background:#fff}
+ #wrapped .wX{position:absolute;top:calc(2px + env(safe-area-inset-top));right:8px;z-index:4;background:none;border:0;color:#fff;font-size:24px;width:40px;height:40px;cursor:pointer}
+ #wrapped .wTapL,#wrapped .wTapR{position:absolute;top:60px;bottom:90px;z-index:2} #wrapped .wTapL{left:0;width:30%} #wrapped .wTapR{right:0;width:70%}
+ #wrapped .wSlide{position:relative;z-index:1;padding:24px;max-width:560px;width:100%} #wrapped .wSlide.in>*{animation:wIn .7s both} #wrapped .wSlide.in>*:nth-child(2){animation-delay:.15s} #wrapped .wSlide.in>*:nth-child(3){animation-delay:.3s} #wrapped .wSlide.in>*:nth-child(4){animation-delay:.45s} #wrapped .wSlide.in>*:nth-child(5){animation-delay:.6s}
+ @keyframes wIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+ .wHuge{font-size:58px;font-weight:900;line-height:1.02;margin:10px 0;letter-spacing:-.02em} .wNum{font-size:110px;font-weight:900;line-height:1;margin:8px 0;letter-spacing:-.03em} .wMid{font-size:26px;font-weight:700} .wSm{font-size:19px;opacity:.92} .wEm{font-size:64px;margin:16px 0}
+ .wGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px} .wE2{font-size:40px} .wN2{font-size:48px;font-weight:900;line-height:1.05} .wL2{font-size:15px;opacity:.9}
+ .wImg{width:78%;border-radius:14px;margin-top:12px;box-shadow:0 10px 30px rgba(0,0,0,.4)} .wList{list-style:none;padding:0;margin:18px auto;text-align:left;max-width:380px} .wList li{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:800;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.2)} .wList small{margin-left:auto;font-size:14px;opacity:.8;font-weight:500} .wRank{font-size:36px;width:34px;opacity:.7}
+ #wCard{width:min(78vw,360px);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.5)} .wBtns{display:flex;gap:8px;justify-content:center;margin-top:14px;position:relative;z-index:5}</style>`);
+// the year-in-review link and activity now open Wrapped
+openYearReview=openWrapped;
+var _xm37=xmHub; xmHub=function(){ const H=_xm37(); H[5][2].unshift(['🎁',`My ${r37Year()} Wrapped`,openWrapped]); return H; };
+var _ll37=layerLines; layerLines=function(now){ return _ll37(now).replace(/📊 <a href="#" id="yirGo">See your year in review<\/a>/,`🎁 <a href="#" id="yirGo">Your ${r37Year()} Wrapped is here!</a>`); };
+R33_PICKS[4][1].unshift(`My ${new Date().getFullYear()} Wrapped`);
+if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) Object.assign(window.__x9||{}, {openWrapped,r37Data});
+
 var _zAxis=new THREE.Vector3(0,0,1); EXTRAS_READY=true;
 if (/^localhost$|^127\.0\.0\.1$/.test(location.hostname)) window.__x={ISS,issNextPass,issAt,sunAt,sunState,get current(){return current;},GAME,LAYERS,SET,layerNote,noteFor};
 frame();
